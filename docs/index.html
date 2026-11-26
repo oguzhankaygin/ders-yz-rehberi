@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="description" content="Ders izlencenizdeki yapay zekâ kurallarını tarayın ve kullanım beyanı hazırlayın.">
+  <title>Ders Bazlı Yapay Zekâ Kullanım Rehberi</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="atla" href="#icerik">Ana içeriğe geç</a>
+  <header>
+    <div class="cerceve">
+      <h1>Ders Bazlı Yapay Zekâ Kullanım Rehberi</h1>
+      <p>Ders izlencenizdeki kuralları bulun, planladığınız kullanımı değerlendirin ve beyanınızı hazırlayın.</p>
+      <nav aria-label="Sayfa bölümleri">
+        <a href="#tarama">Politika taraması</a>
+        <a href="#claude">Claude ile inceleme</a>
+        <a href="#beyan">Kullanım beyanı</a>
+      </nav>
+    </div>
+  </header>
+  <main id="icerik" class="cerceve" tabindex="-1">
+    <aside class="not">
+      <p><strong>Son söz öğretim elemanında.</strong> Bu araç hukuki veya akademik karar vermez.</p>
+      <p>Bu sayfa girdilerinizi hiçbir sunucuya göndermez veya kaydetmez. Claude’a yapıştırdığınız metin, Claude hizmetine gönderilir.</p>
+    </aside>
+
+    <section id="tarama" aria-labelledby="tarama-baslik">
+      <h2 id="tarama-baslik">Politika taraması</h2>
+      <form id="tarama-form">
+        <label for="politika">İzlence veya ders politikası</label>
+        <textarea id="politika" rows="7" maxlength="40000" required aria-describedby="politika-yardim" placeholder="Yapay zekâ kullanımını düzenleyen bölümü buraya yapıştırın."></textarea>
+        <p id="politika-yardim" class="yardim">Türkçe veya İngilizce metin girebilirsiniz. Tarama tarayıcınızda çalışır.</p>
+        <label for="ornek">Kurgusal izlence</label>
+        <div class="eylemler">
+          <select id="ornek">
+            <option value="yasak">Akademik Yazma ve Araştırma I · Katı yasak</option>
+            <option value="kosullu">Tasarım ve Prototipleme · Koşullu izin</option>
+          </select>
+          <button type="button" class="ikincil" id="ornek-yukle">Örnek yükle</button>
+        </div>
+        <label for="plan">Planladığınız kullanım (isteğe bağlı)</label>
+        <textarea id="plan" rows="2" maxlength="4000" placeholder="Örneğin, proje kodumdaki hatayı açıklamasını istemek."></textarea>
+        <div class="eylemler">
+          <button type="submit">Politikayı tara</button>
+          <button type="button" id="temizle" class="ikincil">Temizle</button>
+        </div>
+      </form>
+      <p id="tarama-durum" role="status"></p>
+      <div id="tarama-sonuc"></div>
+      <div id="eposta-alani" hidden>
+        <label for="eposta">Öğretim elemanına sorun · Düzenlenebilir e-posta taslağı</label>
+        <textarea id="eposta" rows="10"></textarea>
+      </div>
+    </section>
+
+    <section id="claude" aria-labelledby="claude-baslik">
+      <h2 id="claude-baslik">Claude ile inceleme</h2>
+      <ol>
+        <li>Politika ve planınızı yukarıya yazın, ardından <strong>Claude’da aç</strong> düğmesine basın.</li>
+        <li>Kopyalanan istemi kendi ücretsiz Claude hesabınıza yapıştırıp gönderin.</li>
+        <li>Claude’un yanıtını buraya yapıştırıp alıntıları denetleyin.</li>
+      </ol>
+      <button type="button" id="claude-ac">Claude’da aç</button>
+      <p id="prompt-durum" role="status"></p>
+      <div id="prompt-alani" hidden>
+        <label for="prompt">Hazır istem</label>
+        <textarea id="prompt" rows="5" readonly></textarea>
+        <p><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude sekmesini elle aç</a></p>
+      </div>
+      <form id="yanit-form">
+        <label for="yanit">Claude’un yanıtını yapıştır</label>
+        <textarea id="yanit" rows="5" maxlength="100000" required placeholder="Claude’un JSON yanıtı"></textarea>
+        <button type="submit">Yanıtı doğrula</button>
+      </form>
+      <p id="yanit-durum" role="status"></p>
+      <div id="yanit-sonuc"></div>
+    </section>
+
+    <section id="beyan" aria-labelledby="beyan-baslik">
+      <h2 id="beyan-baslik">Yapay zekâ kullanım beyanı</h2>
+      <form id="beyan-form">
+        <div class="alanlar">
+          <div><label for="arac">Araç</label><input id="arac" list="araclar" maxlength="100" required placeholder="Örneğin, Claude">
+            <datalist id="araclar"><option value="Claude"><option value="ChatGPT"><option value="Gemini"><option value="GitHub Copilot"></datalist>
+          </div>
+          <div><label for="amac">Kullanım amacı</label><input id="amac" list="amaclar" maxlength="300" required placeholder="Örneğin, yazım denetimi">
+            <datalist id="amaclar"><option value="Beyin fırtınası"><option value="Dil ve yazım düzeltme"><option value="Kod hata ayıklama"><option value="Çeviri"></datalist>
+          </div>
+          <div><label for="bolum">Çalışmanın bölümü</label><input id="bolum" list="bolumler" maxlength="150" required placeholder="Örneğin, giriş">
+            <datalist id="bolumler"><option value="Giriş"><option value="Yöntem"><option value="Tartışma"><option value="Ekler"></datalist>
+          </div>
+          <div><label for="bicim">Biçim</label><select id="bicim"><option value="genel">Genel</option><option value="apa">APA 7</option></select></div>
+        </div>
+        <button type="submit">Beyan oluştur</button>
+      </form>
+      <div id="beyan-alani" hidden>
+        <label for="beyan-metin">Ödeve eklenecek beyan</label>
+        <textarea id="beyan-metin" rows="7"></textarea>
+        <button type="button" class="ikincil" id="beyan-kopyala">Beyanı kopyala</button>
+      </div>
+      <p id="beyan-durum" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

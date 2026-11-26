@@ -1,0 +1,117 @@
+:root {
+  color-scheme: light dark;
+  --zemin: #eef3f8;
+  --kart: #ffffff;
+  --metin: #15263b;
+  --soluk: #445970;
+  --kenar: #75879a;
+  --cizgi: #ced9e5;
+  --vurgu: #164f8d;
+  --dugme: #164f8d;
+  --dugme-metin: #ffffff;
+  --odak: #945305;
+  --baslik: #142c47;
+  --baslik-metin: #f2f7ff;
+  --not: #e0ebfb;
+  --yesil: #d6f3e5;
+  --yesil-metin: #13523a;
+  --sari: #fff0c4;
+  --sari-metin: #633b00;
+  --kirmizi: #fbe0e2;
+  --kirmizi-metin: #84252c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #101a28;
+    --kart: #19273a;
+    --metin: #edf4ff;
+    --soluk: #c3d1e1;
+    --kenar: #8ba0b7;
+    --cizgi: #435771;
+    --vurgu: #a6ceff;
+    --dugme: #a6ceff;
+    --dugme-metin: #10253d;
+    --odak: #ffca72;
+    --baslik: #0b1320;
+    --baslik-metin: #f2f7ff;
+    --not: #233b59;
+    --yesil: #214a3d;
+    --yesil-metin: #b7f8de;
+    --sari: #4d3b19;
+    --sari-metin: #ffe3a5;
+    --kirmizi: #542e3b;
+    --kirmizi-metin: #ffd1d7;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--zemin);
+  color: var(--metin);
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+.cerceve { width: min(68rem, calc(100% - 2rem)); margin-inline: auto; }
+header { background: var(--baslik); color: var(--baslik-metin); padding: 2.5rem 0 1.5rem; }
+h1, h2, h3 { line-height: 1.2; }
+h1 { margin: 0; max-width: 24ch; font-size: clamp(1.9rem, 6vw, 3.25rem); }
+h2 { margin: 0 0 1rem; font-size: clamp(1.4rem, 4vw, 1.85rem); }
+h3 { font-size: 1.15rem; }
+nav, .eylemler { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; }
+nav a { color: inherit; padding-block: .55rem; text-underline-offset: .25em; }
+a { color: var(--vurgu); }
+main { padding-block: 1.25rem 2.75rem; }
+section, .not { border: 1px solid var(--cizgi); border-radius: .9rem; padding: clamp(.95rem, 3.5vw, 2rem); }
+section { background: var(--kart); margin-top: 1rem; }
+.not { background: var(--not); padding-block: .8rem; }
+.not p { margin: .25rem 0; }
+label { display: block; font-weight: 650; margin: .75rem 0 .25rem; }
+textarea, input, select, button { font: inherit; border-radius: .5rem; }
+textarea, input, select {
+  background: var(--kart);
+  border: 1px solid var(--kenar);
+  color: var(--metin);
+  max-width: 100%;
+  padding: .58rem .7rem;
+}
+textarea, input { width: 100%; }
+textarea { display: block; resize: vertical; min-height: 3.25rem; }
+::placeholder { color: var(--soluk); opacity: 1; }
+button {
+  border: 1px solid var(--dugme);
+  background: var(--dugme);
+  color: var(--dugme-metin);
+  padding: .53rem .9rem;
+  min-height: 44px;
+  font-weight: 650;
+  cursor: pointer;
+}
+button.ikincil { background: var(--kart); color: var(--vurgu); }
+button:hover { text-decoration: underline; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--odak); outline-offset: 3px; }
+header :focus-visible { outline-color: #ffca72; }
+.eylemler, form > button, #beyan-alani > button { margin-top: .7rem; }
+.eylemler select { min-width: 0; }
+.alanlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 0 1rem; }
+.yardim { font-size: .92rem; color: var(--soluk); margin: .35rem 0; }
+[role="status"]:empty { margin: 0; }
+[role="status"] { color: var(--soluk); }
+.tablo-kapsayici { overflow-x: auto; margin: 1rem 0; }
+table { width: 100%; min-width: 32rem; border-collapse: collapse; text-align: left; }
+caption { text-align: left; font-size: 1.1rem; font-weight: 700; padding-bottom: .5rem; }
+th, td { border-bottom: 1px solid var(--cizgi); padding: .65rem .55rem; vertical-align: top; }
+thead { background: var(--not); }
+tbody th { width: 28%; }
+td p, blockquote { margin: 0 0 .3rem; overflow-wrap: anywhere; }
+blockquote { white-space: pre-wrap; }
+mark { background: var(--sari); color: var(--sari-metin); }
+.durum { display: inline-block; padding: .11rem .5rem; border-radius: .4rem; font-weight: 650; }
+.izinli { background: var(--yesil); color: var(--yesil-metin); }
+.kosullu { background: var(--sari); color: var(--sari-metin); }
+.yasak { background: var(--kirmizi); color: var(--kirmizi-metin); }
+.belirsiz { background: var(--not); color: var(--metin); }
+.atla { position: absolute; top: .5rem; left: .5rem; background: var(--kart); color: var(--vurgu); padding: .5rem; }
+.atla:not(:focus) { clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
