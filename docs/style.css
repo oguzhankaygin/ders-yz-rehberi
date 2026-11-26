@@ -115,3 +115,8 @@ mark { background: var(--sari); color: var(--sari-metin); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+.site-footer {
+  margin-top: 2rem;
+  font-size: .95rem;
+}

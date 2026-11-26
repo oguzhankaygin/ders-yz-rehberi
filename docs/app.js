@@ -183,3 +183,7 @@ el('beyan-form').addEventListener('submit', olay => {
 el('beyan-kopyala').addEventListener('click', () => {
   void kopyala(el('beyan-metin'), el('beyan-durum'), 'Beyan kopyalandı.');
 });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}

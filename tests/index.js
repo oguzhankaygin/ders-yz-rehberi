@@ -1,3 +1,4 @@
 import './politika.test.js';
 import './claude.test.js';
 import './beyan.test.js';
+import './sw.test.js';
