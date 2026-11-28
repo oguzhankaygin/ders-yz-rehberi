@@ -4,6 +4,8 @@ Aynı üniversitedeki dersler yapay zekâ kullanımı için farklı kurallar koy
 
 [Tarayıcıda kullan](https://oguzhankaygin.github.io/ders-yz-rehberi/)
 
+Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → Ana Ekrana Ekle) seçeneğiyle uygulama gibi açabilirsiniz; bir kez açıldıktan sonra internetsiz de çalışır.
+
 ## Nasıl çalışır?
 
 1. **Çevrimdışı tarama.** Türkçe veya İngilizce bir ders politikası yapıştırın ya da kurgusal izlencelerden birini yükleyin. Araç on senaryoyu anahtar ifadelerle değerlendirir, ilgili cümleleri vurgular ve belirsiz kullanımlar için düzenlenebilir bir e-posta taslağı hazırlar. Sayfa yüklendikten sonra tarama bağlantı gerektirmez.
