@@ -33,6 +33,13 @@ test('düz, kod bloğundaki ve çevre metinli JSON girdilerini ayrıştırır', 
   }
 });
 
+test('eşi olmayan parantez sonraki geçerli yanıtı engellemez', () => {
+  const json = JSON.stringify(yanit());
+  for (const onsoz of ['Örnek {ödev gibi.\n', 'Boş nesne {} sayılmaz.\n', '{"x":1} ', 'Not: {"a" ve devamı\n', '{'.repeat(5)]) {
+    assert.equal(yanitDogrula(onsoz + json, politika).beyan_onerisi, 'Beyan metni.', onsoz);
+  }
+});
+
 test('alıntıyı normalleştirmeden doğrular ve geçersiz durumları belirsiz yapar', () => {
   const veri = yanit();
   const dogru = 'Çeviri için yapay zekâ kullanılabilir.';

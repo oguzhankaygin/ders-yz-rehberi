@@ -1,7 +1,7 @@
 "use strict";
 
 // Ağ öncelikli önbellek: çevrimiçiyken her zaman güncel dosya, bağlantı yokken son kopya.
-const CACHE = "ders-yz-rehberi-v2";
+const CACHE = "ders-yz-rehberi-v3";
 const DOSYALAR = ["./", "./app.js","./index.html","./lib/beyan.js","./lib/claude.js","./lib/politika.js","./ornekler/izlenceler.js","./style.css","./manifest.webmanifest","./ikon.svg","./ikon-192.png","./ikon-512.png"];
 
 self.addEventListener("install", event => {

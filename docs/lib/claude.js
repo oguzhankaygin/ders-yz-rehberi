@@ -31,24 +31,34 @@ function jsonOku(yanit) {
     for (const aday of adaylar) {
       try { return JSON.parse(aday.trim()); } catch { /* Çevre metnini aşağıda ayıkla. */ }
     }
-    let derinlik = 0;
-    let baslangic = 0;
-    let dize = false;
-    let kacis = false;
-    for (let i = 0; i < kaynak.length; i++) {
-      const karakter = kaynak[i];
-      if (dize) {
-        if (kacis) kacis = false;
-        else if (karakter === '\\') kacis = true;
-        else if (karakter === '"') dize = false;
-      } else if (karakter === '{') {
-        if (derinlik++ === 0) baslangic = i;
-      } else if (karakter === '"' && derinlik) {
-        dize = true;
-      } else if (karakter === '}' && derinlik && --derinlik === 0) {
-        try { return JSON.parse(kaynak.slice(baslangic, i + 1)); } catch { /* Sonraki nesneyi dene. */ }
+    // Her "{" konumundan dengeli bir aday dene (en fazla 200): eşi olmayan bir parantez
+    // sonraki geçerli JSON'u yutmasın. Dizgilerdeki süslü parantezler veri sayılır.
+    let ilk;
+    let denenen = 0;
+    for (let bas = kaynak.indexOf('{'); bas >= 0 && denenen < 200; bas = kaynak.indexOf('{', bas + 1)) {
+      denenen++;
+      let derinlik = 0;
+      let dizgi = false;
+      let kacis = false;
+      for (let i = bas; i < kaynak.length; i++) {
+        const harf = kaynak[i];
+        if (dizgi) {
+          if (kacis) kacis = false;
+          else if (harf === '\\') kacis = true;
+          else if (harf === '"') dizgi = false;
+        } else if (harf === '"') dizgi = true;
+        else if (harf === '{') derinlik++;
+        else if (harf === '}' && --derinlik === 0) {
+          try {
+            const aday = JSON.parse(kaynak.slice(bas, i + 1));
+            if (aday && Array.isArray(aday.senaryolar)) return aday;
+            ilk ??= aday;
+          } catch { /* Sonraki konumu dene. */ }
+          break;
+        }
       }
     }
+    if (ilk !== undefined) return ilk;
   }
   throw new Error('Geçerli bir JSON nesnesi bulunamadı.');
 }
