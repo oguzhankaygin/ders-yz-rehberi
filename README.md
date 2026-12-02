@@ -14,6 +14,8 @@ Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → 
 
 Kullanım beyanı için araç, amaç, bölüm ve biçim seçin. Genel beyanı doğrudan düzenleyebilirsiniz. APA 7 biçimi metin içi atıf ve genel araç kaynakçası için düzenlenebilir yer tutucular ekler. [APA Style üretken yapay zekâ kaynakça rehberi](https://apastyle.apa.org/blog/cite-generative-ai-references)
 
+İsteğe bağlı **Öğrenme yansıması** ile kendi katkınızı, YZ çıktısını nasıl değerlendirdiğinizi ve ne öğrendiğinizi kendi cümlelerinizle beyana ekleyebilirsiniz. Bu alan çevrimdışı çalışır. Hazırladığınız beyanı kopyalayabilir, metin dosyası olarak indirebilir veya yazdırabilirsiniz.
+
 ## Gizlilik
 
 Sayfa girdi ve sonuçları tarayıcı içinde işler, kalıcı olarak saklamaz ve sunucuya göndermez. **Temizle** düğmesi sayfadaki girdileri ve sonuçları siler. Claude sekmesini açan bağlantıya veri eklenmez. Öğrencinin Claude’a yapıştırıp gönderdiği metin, Claude hizmeti tarafından işlenir.

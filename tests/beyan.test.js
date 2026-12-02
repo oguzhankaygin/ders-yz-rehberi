@@ -13,8 +13,24 @@ test('APA biçimi düzenlenebilir metin içi atıf ve kaynakça ekler', () => {
   assert.match(sonuc, /Claude \(\[Geliştirici\], \[Yıl\]\)/);
   assert.match(sonuc, /APA 7/);
   assert.match(sonuc, /\[Araç URL’si\]/);
+  assert.doesNotMatch(sonuc, /yer tutucuları doldurun/);
 });
 
 test('yalnızca boşluk içeren girdi reddedilir', () => {
   assert.throws(() => beyanUret({ ...veri, bolum: '  ' }), /doldurun/);
+});
+
+test('yansıma genel beyanda sona, APA biçiminde kaynakçadan önce eklenir', () => {
+  const yansima = ['Verileri kendim topladım.', '', '', 'Yöntemi öğrendim.'];
+  const son = 'Öğrenme yansıması\n\nKendi katkım: Verileri kendim topladım.\n\nÖğrendiklerim: Yöntemi öğrendim.';
+  assert.equal(beyanUret({ ...veri, yansima }), beyanUret(veri) + '\n\n' + son);
+  assert.ok(beyanUret({ ...veri, bicim: 'apa', yansima }).includes(son + '\n\nKaynakça'));
+  assert.equal(beyanUret({ ...veri, yansima, yansimaEkle: false }), beyanUret(veri));
+  assert.equal(beyanUret({ ...veri, yansima: ['  '] }), beyanUret(veri));
+});
+
+test('YZ kullanılmadığında araç bilgisi gerekmez ve yalnızca ilgili yanıtlar eklenir', () => {
+  const yansima = ['Veri topladım', 'Düzenledim', 'Kontrol ettim'];
+  assert.equal(beyanUret({ yzKullanildi: false, yansima }),
+    'Yapay zekâ kullanım beyanı\n\nBu çalışmada yapay zekâ kullanmadım.\n\nÖğrenme yansıması\n\nKendi katkım: Veri topladım.');
 });

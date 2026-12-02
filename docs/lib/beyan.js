@@ -1,10 +1,19 @@
-export function beyanUret({ arac, amac, bolum, bicim }) {
+import { buildReflection } from './yansima.js';
+
+export function beyanUret({
+  arac, amac, bolum, bicim, yzKullanildi = true, yansima = [], yansimaEkle = true,
+}) {
+  const yansimaMetni = yansimaEkle ? buildReflection(yansima, { yzKullanildi }) : '';
+  const ek = yansimaMetni ? `\n\n${yansimaMetni}` : '';
+  if (!yzKullanildi) {
+    return `Yapay zekâ kullanım beyanı\n\nBu çalışmada yapay zekâ kullanmadım.${ek}`;
+  }
   const [ad, kullanim, yer] = [arac, amac, bolum].map(deger => deger.trim());
   if (![ad, kullanim, yer].every(Boolean)) throw new Error('Araç, amaç ve bölüm alanlarını doldurun.');
   const kaynak = bicim === 'apa' ? ' ([Geliştirici], [Yıl])' : '';
   const amacMetni = /[.!?]$/.test(kullanim) ? kullanim : `${kullanim}.`;
   const govde = `Bu çalışmanın “${yer}” bölümünde ${ad}${kaynak} aracını şu amaçla kullandım: ${amacMetni} Nihai metnin ve çalışmanın sorumluluğu bana aittir.`;
   return bicim === 'apa'
-    ? `Yapay zekâ kullanım açıklaması\n\n${govde}\n\nKaynakça (APA 7, yer tutucuları doldurun ve araç adını italik yazın)\n[Geliştirici]. ([Yıl]). ${ad} [Araç türü]. [Araç URL’si]`
-    : `Yapay zekâ kullanım beyanı\n\n${govde}`;
+    ? `Yapay zekâ kullanım açıklaması\n\n${govde}${ek}\n\nKaynakça (APA 7)\n[Geliştirici]. ([Yıl]). ${ad} [Araç türü]. [Araç URL’si]`
+    : `Yapay zekâ kullanım beyanı\n\n${govde}${ek}`;
 }

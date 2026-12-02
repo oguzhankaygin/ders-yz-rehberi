@@ -87,7 +87,8 @@
     <section id="beyan" aria-labelledby="beyan-baslik">
       <h2 id="beyan-baslik">Yapay zekâ kullanım beyanı</h2>
       <form id="beyan-form">
-        <div class="alanlar">
+        <label class="onay"><input type="checkbox" id="yz-kullanmadim"> YZ kullanmadım</label>
+        <div class="alanlar" id="beyan-kullanim">
           <div><label for="arac">Araç</label><input id="arac" list="araclar" maxlength="100" required placeholder="Örneğin, Claude">
             <datalist id="araclar"><option value="Claude"><option value="ChatGPT"><option value="Gemini"><option value="GitHub Copilot"></datalist>
           </div>
@@ -99,12 +100,51 @@
           </div>
           <div><label for="bicim">Biçim</label><select id="bicim"><option value="genel">Genel</option><option value="apa">APA 7</option></select></div>
         </div>
+        <fieldset id="yansima">
+          <legend>Öğrenme yansıması (isteğe bağlı)</legend>
+          <div id="yansima-soru-1">
+            <label for="yansima-1">Kendim ne yaptım? (YZ’siz yaptığım kısımlar)</label>
+            <textarea id="yansima-1" rows="2" maxlength="400" aria-describedby="yansima-sayac-1 yansima-uyari-1"></textarea>
+            <p id="yansima-sayac-1" class="yardim">0 / 400 karakter</p>
+            <p id="yansima-uyari-1" class="yansima-uyari" hidden></p>
+          </div>
+          <div id="yansima-soru-2">
+            <label for="yansima-2">YZ’nin önerisini nerede değiştirdim veya reddettim, neden?</label>
+            <textarea id="yansima-2" rows="2" maxlength="400" aria-describedby="yansima-sayac-2 yansima-uyari-2"></textarea>
+            <p id="yansima-sayac-2" class="yardim">0 / 400 karakter</p>
+            <p id="yansima-uyari-2" class="yansima-uyari" hidden></p>
+          </div>
+          <div id="yansima-soru-3">
+            <label for="yansima-3">YZ çıktısını neyle, nasıl doğruladım?</label>
+            <textarea id="yansima-3" rows="2" maxlength="400" aria-describedby="yansima-sayac-3 yansima-uyari-3"></textarea>
+            <p id="yansima-sayac-3" class="yardim">0 / 400 karakter</p>
+            <p id="yansima-uyari-3" class="yansima-uyari" hidden></p>
+          </div>
+          <div id="yansima-soru-4">
+            <label for="yansima-4">Bu çalışmadan ne öğrendim?</label>
+            <textarea id="yansima-4" rows="2" maxlength="400" aria-describedby="yansima-sayac-4 yansima-uyari-4"></textarea>
+            <p id="yansima-sayac-4" class="yardim">0 / 400 karakter</p>
+            <p id="yansima-uyari-4" class="yansima-uyari" hidden></p>
+          </div>
+          <div id="yansima-soru-5">
+            <label for="yansima-5">Bir dahaki sefere neyi farklı yaparım?</label>
+            <textarea id="yansima-5" rows="2" maxlength="400" aria-describedby="yansima-sayac-5 yansima-uyari-5"></textarea>
+            <p id="yansima-sayac-5" class="yardim">0 / 400 karakter</p>
+            <p id="yansima-uyari-5" class="yansima-uyari" hidden></p>
+          </div>
+          <label class="onay" id="yansima-onay" hidden><input type="checkbox" id="yansima-ekle" checked> Yansımayı beyana ekle</label>
+        </fieldset>
         <button type="submit">Beyan oluştur</button>
       </form>
       <div id="beyan-alani" hidden>
         <label for="beyan-metin">Ödeve eklenecek beyan</label>
         <textarea id="beyan-metin" rows="7"></textarea>
-        <button type="button" class="ikincil" id="beyan-kopyala">Beyanı kopyala</button>
+        <p id="beyan-apa-yardim" class="yardim" hidden>Kaynakçadaki yer tutucuları doldurun ve ödevinizde araç adını italik yazın.</p>
+        <div class="eylemler">
+          <button type="button" class="ikincil" id="beyan-kopyala">Beyanı kopyala</button>
+          <button type="button" class="ikincil" id="beyan-indir">Beyanı indir</button>
+          <button type="button" class="ikincil" id="beyan-yazdir">Beyanı yazdır</button>
+        </div>
       </div>
       <p id="beyan-durum" role="status"></p>
     </section>
@@ -113,5 +153,6 @@
       <p>Sayfa bir kez açıldıktan sonra çevrimdışı da çalışır.</p>
     </footer>
   </main>
+  <div id="beyan-baski"></div>
 </body>
 </html>

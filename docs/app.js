@@ -1,6 +1,7 @@
 import { durumAdlari, epostaTaslagi, politikaTara } from './lib/politika.js';
 import { promptUret, yanitDogrula } from './lib/claude.js';
 import { beyanUret } from './lib/beyan.js';
+import { yansimaUyarilari } from './lib/yansima.js';
 import { ornekler } from './ornekler/izlenceler.js';
 
 const el = id => document.getElementById(id);
@@ -110,6 +111,7 @@ el('temizle').addEventListener('click', () => {
   el('beyan-alani').hidden = true;
   el('beyan-metin').value = '';
   el('beyan-durum').textContent = '';
+  beyanFormunuGuncelle();
   el('tarama-durum').textContent = 'Girdiler ve sonuçlar temizlendi.';
   politika.focus();
 });
@@ -167,11 +169,45 @@ el('yanit-form').addEventListener('submit', olay => {
   }
   epostaGuncelle();
 });
+const beyanAlanlari = ['arac', 'amac', 'bolum', 'bicim'].map(el);
+const yansimaAlanlari = [1, 2, 3, 4, 5].map(i => el(`yansima-${i}`));
+const yzKullanildiMi = () => !el('yz-kullanmadim').checked;
+
+function beyanFormunuGuncelle() {
+  const yzKullanildi = yzKullanildiMi();
+  el('beyan-kullanim').hidden = !yzKullanildi;
+  for (const alan of beyanAlanlari) alan.disabled = !yzKullanildi;
+  const yanitlar = yansimaAlanlari.map(alan => alan.value);
+  const uyarilar = yansimaUyarilari(yanitlar, { yzKullanildi });
+  let doluYanitVar = false;
+  for (const [i, alan] of yansimaAlanlari.entries()) {
+    alan.disabled = !yzKullanildi && (i === 1 || i === 2);
+    el(`yansima-soru-${i + 1}`).hidden = alan.disabled;
+    el(`yansima-sayac-${i + 1}`).textContent = `${alan.value.length} / ${alan.maxLength} karakter`;
+    const uyari = el(`yansima-uyari-${i + 1}`);
+    uyari.textContent = uyarilar[i];
+    uyari.hidden = !uyarilar[i];
+    if (!alan.disabled && alan.value.trim()) doluYanitVar = true;
+  }
+  el('yansima-onay').hidden = !doluYanitVar;
+}
+
+el('yz-kullanmadim').addEventListener('change', beyanFormunuGuncelle);
+el('yansima').addEventListener('input', beyanFormunuGuncelle);
+window.addEventListener('pageshow', beyanFormunuGuncelle);
+beyanFormunuGuncelle();
+
 el('beyan-form').addEventListener('submit', olay => {
   olay.preventDefault();
   try {
-    const veri = Object.fromEntries(['arac', 'amac', 'bolum', 'bicim'].map(id => [id, el(id).value]));
-    el('beyan-metin').value = beyanUret(veri);
+    const veri = Object.fromEntries(beyanAlanlari.map(alan => [alan.id, alan.value]));
+    el('beyan-metin').value = beyanUret({
+      ...veri,
+      yzKullanildi: yzKullanildiMi(),
+      yansima: yansimaAlanlari.map(alan => alan.value),
+      yansimaEkle: el('yansima-ekle').checked,
+    });
+    el('beyan-apa-yardim').hidden = !yzKullanildiMi() || veri.bicim !== 'apa';
     el('beyan-alani').hidden = false;
     el('beyan-durum').textContent = 'Beyan hazır.';
   } catch (hata) {
@@ -183,6 +219,19 @@ el('beyan-form').addEventListener('submit', olay => {
 el('beyan-kopyala').addEventListener('click', () => {
   void kopyala(el('beyan-metin'), el('beyan-durum'), 'Beyan kopyalandı.');
 });
+el('beyan-indir').addEventListener('click', () => {
+  const dosya = new Blob([el('beyan-metin').value], { type: 'text/plain;charset=utf-8' });
+  const adres = URL.createObjectURL(dosya);
+  const baglanti = document.createElement('a');
+  baglanti.href = adres;
+  baglanti.download = 'yapay-zeka-kullanim-beyani.txt';
+  baglanti.click();
+  setTimeout(() => URL.revokeObjectURL(adres), 1000);
+});
+window.addEventListener('beforeprint', () => {
+  el('beyan-baski').textContent = el('beyan-alani').hidden ? '' : el('beyan-metin').value;
+});
+el('beyan-yazdir').addEventListener('click', () => window.print());
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
