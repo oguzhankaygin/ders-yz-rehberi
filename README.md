@@ -10,11 +10,26 @@ Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → 
 
 1. **Çevrimdışı tarama.** Türkçe veya İngilizce bir ders politikası yapıştırın ya da kurgusal izlencelerden birini yükleyin. Araç on senaryoyu anahtar ifadelerle değerlendirir, ilgili cümleleri vurgular ve belirsiz kullanımlar için düzenlenebilir bir e-posta taslağı hazırlar. Sayfa yüklendikten sonra tarama bağlantı gerektirmez.
 2. **Claude’da aç.** İsteğe bağlı kullanım planınızla birlikte Türkçe bir istem hazırlanır ve panoya kopyalanır. Yeni sekmedeki Claude’a kendi hesabınızla giriş yapıp istemi yapıştırın. Otomatik kopyalama engellenirse sayfada seçilebilir alanı kullanın.
-3. **Claude’un yanıtını doğrula.** JSON yanıtını sayfaya yapıştırın. Rehber yanıtın şemasını kontrol eder ve politika metninde birebir bulunmayan alıntılara dayalı satırları belirsiz olarak işaretler.
+3. **Claude’un yanıtını doğrula.** JSON yanıtını sayfaya yapıştırın. Rehber yanıtın şemasını kontrol eder, alıntıları politika metninde arar ve atılan öğe sayısını gösterir.
 
 Kullanım beyanı için araç, amaç, bölüm ve biçim seçin. Genel beyanı doğrudan düzenleyebilirsiniz. APA 7 biçimi metin içi atıf ve genel araç kaynakçası için düzenlenebilir yer tutucular ekler. [APA Style üretken yapay zekâ kaynakça rehberi](https://apastyle.apa.org/blog/cite-generative-ai-references)
 
 İsteğe bağlı **Öğrenme yansıması** ile kendi katkınızı, YZ çıktısını nasıl değerlendirdiğinizi ve ne öğrendiğinizi kendi cümlelerinizle beyana ekleyebilirsiniz. Bu alan çevrimdışı çalışır. Hazırladığınız beyanı kopyalayabilir, metin dosyası olarak indirebilir veya yazdırabilirsiniz.
+
+## Kendini sına
+
+1. Ders politikasını yapıştırın veya bir metin dosyası ya da kurgusal izlence yükleyin.
+2. **Kendini sına** bölümünde alıştırmaya başlayın. Sırayla gösterilen 16 ödev durumunda **İzinli**, **Sınırda**, **İzinsiz** veya **Politika söylemiyor** seçeneklerinden birini işaretleyin.
+3. **Cevabı kontrol et** ile kararınızı çevrimdışı taramayla karşılaştırın. Araç, dayanak olarak bulduğu cümleleri vurgular ve karar için kısa bir gerekçe gösterir.
+4. Özette eşleşme sayısını ve gözden geçirebileceğiniz senaryoları görün. Açık hüküm bulunamayan ya da çelişkili kalan senaryoları tek tıkla düzenlenebilir e-posta taslağına ekleyin.
+
+İlerleme sayfa açık olduğu sürece tutulur. Politikayı değiştirdiğinizde, sayfayı yenilediğinizde veya **Temizle** düğmesine bastığınızda ilerleme sıfırlanır.
+
+İsterseniz **Claude ile inceleme** bölümünde **Kendi senaryomu değerlendir** veya **Bu politikaya özgü 5 senaryo üret** seçeneğini kullanın. **Claude’da aç** ile hazırlanan istemi Claude’a yapıştırın. Gelen JSON yanıtını aynı inceleme türü seçiliyken rehberde doğrulayın. Dayanağı metinde bulunamayan kararlar **Doğrulanamadı** olarak gösterilir.
+
+## Gerekli bilgiler
+
+Çevrimdışı tarama ve alıştırma için dersin yapay zekâ politikası yeterlidir. Politika en fazla 100.000 karakter olabilir. Kendi senaryonuzu Claude ile değerlendirmek için planladığınız kullanımı yazın. Claude ile inceleme için internet bağlantısı ve Claude hesabı gerekir.
 
 ## Gizlilik
 
@@ -22,7 +37,7 @@ Sayfa girdi ve sonuçları tarayıcı içinde işler, kalıcı olarak saklamaz v
 
 ## Sınırlamalar
 
-Anahtar ifade taraması istisnaları, çelişkileri veya metnin atıf yaptığı başka kuralları eksik yorumlayabilir. Claude doğrulaması, alıntının metinde birebir geçip geçmediğini denetler. Alıntının yorumu destekleyip desteklemediğini öğrencinin kontrol etmesi gerekir. Rehber hukuki veya akademik karar vermez. Son söz öğretim elemanındadır.
+Anahtar ifade taraması istisnaları, çelişkileri veya metnin atıf yaptığı başka kuralları eksik yorumlayabilir. Claude doğrulaması, boşlukları ve tırnak ile tire biçimlerini eşitleyerek alıntıyı metinde arar. Üç noktayla kısaltılan alıntılarda parçalar sırayla bulunmalıdır. Doğrulayıcı en fazla 100.000 karakterlik yanıtları ve 16 düzeye kadar iç içe JSON yapısını işler. Alıntının yorumu destekleyip desteklemediğini öğrencinin kontrol etmesi gerekir. Rehber hukuki veya akademik karar vermez. Son söz öğretim elemanındadır.
 
 ## Katkı
 

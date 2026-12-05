@@ -21,6 +21,7 @@
       <p>Ders izlencenizdeki kuralları bulun, planladığınız kullanımı değerlendirin ve beyanınızı hazırlayın.</p>
       <nav aria-label="Sayfa bölümleri">
         <a href="#tarama">Politika taraması</a>
+        <a href="#alistirma">Kendini sına</a>
         <a href="#claude">Claude ile inceleme</a>
         <a href="#beyan">Kullanım beyanı</a>
       </nav>
@@ -36,8 +37,10 @@
       <h2 id="tarama-baslik">Politika taraması</h2>
       <form id="tarama-form">
         <label for="politika">İzlence veya ders politikası</label>
-        <textarea id="politika" rows="7" maxlength="40000" required aria-describedby="politika-yardim" placeholder="Yapay zekâ kullanımını düzenleyen bölümü buraya yapıştırın."></textarea>
-        <p id="politika-yardim" class="yardim">Türkçe veya İngilizce metin girebilirsiniz. Tarama tarayıcınızda çalışır.</p>
+        <textarea id="politika" rows="7" maxlength="100000" required aria-describedby="politika-yardim" placeholder="Yapay zekâ kullanımını düzenleyen bölümü buraya yapıştırın."></textarea>
+        <p id="politika-yardim" class="yardim">Türkçe veya İngilizce metin girebilirsiniz. Dosya yüklemek için UTF-8 kodlu bir metin dosyası seçin.</p>
+        <label for="politika-dosya">Metin dosyası yükle</label>
+        <input type="file" id="politika-dosya" accept=".txt,text/plain" aria-describedby="politika-yardim">
         <label for="ornek">Kurgusal izlence</label>
         <div class="eylemler">
           <select id="ornek">
@@ -61,14 +64,46 @@
       </div>
     </section>
 
+    <section id="alistirma" aria-labelledby="alistirma-baslik">
+      <h2 id="alistirma-baslik">Kendini sına</h2>
+      <p>Ders politikanıza göre her senaryoyu değerlendirin. Cevabınızdan sonra aracın kararını ve dayanağını görün.</p>
+      <button type="button" id="alistirma-baslat">Alıştırmaya başla</button>
+      <form id="alistirma-form" hidden>
+        <fieldset id="alistirma-secimler">
+          <legend id="alistirma-soru"></legend>
+          <label class="onay"><input type="radio" name="karar" value="izinli" required> İzinli</label>
+          <label class="onay"><input type="radio" name="karar" value="kosullu"> Sınırda</label>
+          <label class="onay"><input type="radio" name="karar" value="yasak"> İzinsiz</label>
+          <label class="onay"><input type="radio" name="karar" value="belirsiz"> Politika söylemiyor</label>
+        </fieldset>
+        <button type="submit" id="alistirma-cevap">Cevabı kontrol et</button>
+      </form>
+      <div id="alistirma-sonuc" role="status"></div>
+      <div class="eylemler">
+        <button type="button" id="alistirma-ileri" hidden>Sonraki senaryo</button>
+        <button type="button" id="alistirma-eposta" class="ikincil" hidden>Belirsiz senaryoları e-postaya ekle</button>
+      </div>
+      <p><a href="#claude-mod">Claude ile kendi senaryonu değerlendir veya yeni senaryolar üret</a></p>
+    </section>
+
     <section id="claude" aria-labelledby="claude-baslik">
       <h2 id="claude-baslik">Claude ile inceleme</h2>
       <ol>
-        <li>Politika ve planınızı yukarıya yazın, ardından <strong>Claude’da aç</strong> düğmesine basın.</li>
+        <li>Politikayı yukarıya yazın veya yükleyin ve bir inceleme türü seçin.</li>
         <li>Kopyalanan istemi kendi ücretsiz Claude hesabınıza yapıştırıp gönderin.</li>
         <li>Claude’un yanıtını buraya yapıştırıp alıntıları denetleyin.</li>
       </ol>
-      <button type="button" id="claude-ac">Claude’da aç</button>
+      <label for="claude-mod">İnceleme türü</label>
+      <select id="claude-mod">
+        <option value="politika">Politikayı incele</option>
+        <option value="senaryo">Kendi senaryomu değerlendir</option>
+        <option value="uret">Bu politikaya özgü 5 senaryo üret</option>
+      </select>
+      <div id="claude-senaryo-alani" hidden>
+        <label for="claude-senaryo">Ödev senaryonuz</label>
+        <textarea id="claude-senaryo" rows="3" maxlength="4000"></textarea>
+      </div>
+      <div class="eylemler"><button type="button" id="claude-ac">Claude’da aç</button></div>
       <p id="prompt-durum" role="status"></p>
       <div id="prompt-alani" hidden>
         <label for="prompt">Hazır istem</label>

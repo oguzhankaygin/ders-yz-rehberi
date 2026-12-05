@@ -40,7 +40,7 @@ test('eşi olmayan parantez sonraki geçerli yanıtı engellemez', () => {
   }
 });
 
-test('alıntıyı normalleştirmeden doğrular ve geçersiz durumları belirsiz yapar', () => {
+test('alıntıda boşlukları normalleştirir, yazım farkını belirsiz yapar', () => {
   const veri = yanit();
   const dogru = 'Çeviri için yapay zekâ kullanılabilir.';
   Object.assign(veri.senaryolar[7], { durum: 'izinli', alinti: dogru });
@@ -51,7 +51,8 @@ test('alıntıyı normalleştirmeden doğrular ve geçersiz durumları belirsiz 
   const sonuc = yanitDogrula(JSON.stringify(veri), politika).senaryolar;
   assert.equal(sonuc[7].durum, 'izinli');
   assert.deepEqual(sonuc[7].alinti, [dogru]);
-  for (const satir of sonuc.slice(0, 4)) {
+  assert.equal(sonuc[1].durum, 'yasak');
+  for (const satir of [sonuc[0], sonuc[2], sonuc[3]]) {
     assert.equal(satir.durum, 'belirsiz');
     assert.equal(satir.aciklama, 'Alıntı doğrulanamadı.');
     assert.deepEqual(satir.alinti, []);
@@ -59,7 +60,7 @@ test('alıntıyı normalleştirmeden doğrular ve geçersiz durumları belirsiz 
   assert.equal(sonuc[4].aciklama, 'Açık hüküm yok.');
 });
 
-test('geçersiz JSON, alan türü, durum, yinelenen ve eksik senaryoları reddeder', () => {
+test('geçersiz JSON ve kök alan türünü reddeder, hatalı öğeleri tek tek atar', () => {
   const tekrar = yanit();
   tekrar.senaryolar[1].senaryo = tekrar.senaryolar[0].senaryo;
   const durum = yanit();
@@ -69,10 +70,13 @@ test('geçersiz JSON, alan türü, durum, yinelenen ve eksik senaryoları redded
   assert.throws(() => yanitDogrula('düz yazı', politika), /Geçerli/);
   assert.throws(() => yanitDogrula('{}'.repeat(50001), politika), /100.000/);
   assert.throws(() => yanitDogrula('{}', '  '), /politika/);
-  for (const veri of [null, [], { ...yanit(), ozet: 5 }, { ...yanit(), sorulacaklar: [null] },
-    { ...yanit(), senaryolar: [] }, tekrar, durum, alinti]) {
+  for (const veri of [null, [], { ...yanit(), ozet: 5 }]) {
     assert.throws(() => yanitDogrula(JSON.stringify(veri), politika));
   }
+  for (const veri of [{ ...yanit(), sorulacaklar: [null] }, tekrar, durum, alinti]) {
+    assert.equal(yanitDogrula(JSON.stringify(veri), politika).atilan, 1);
+  }
+  assert.equal(yanitDogrula(JSON.stringify({ ...yanit(), senaryolar: [] }), politika).senaryolar.length, 0);
 });
 
 test('fazla alanları atar ve görüntülenecek metinleri kırpar', () => {

@@ -1,5 +1,6 @@
-import { durumAdlari, epostaTaslagi, politikaTara } from './lib/politika.js';
-import { promptUret, yanitDogrula } from './lib/claude.js';
+import { durumAdlari, epostayaSorulariEkle, epostaTaslagi, politikaTara } from './lib/politika.js';
+import { alistirmaPromptUret, alistirmaYanitiDogrula, promptUret, yanitDogrula } from './lib/claude.js';
+import { alistirmaSec, kararAdlari, skorOzeti } from './lib/senaryolar.js';
 import { beyanUret } from './lib/beyan.js';
 import { yansimaUyarilari } from './lib/yansima.js';
 import { ornekler } from './ornekler/izlenceler.js';
@@ -12,6 +13,12 @@ const yanitSonuc = el('yanit-sonuc');
 let taramaSatirlari = [];
 let claudeSatirlari = [];
 let sonEpostaTaslagi = '';
+let dosyaOkuma = 0;
+let alistirma = [];
+const alistirmaCevaplari = new Map();
+let epostaSorulari = [];
+const alistirmaForm = el('alistirma-form');
+const alistirmaSonuc = el('alistirma-sonuc');
 
 function ekle(ebeveyn, etiket, metin) {
   const oge = document.createElement(etiket);
@@ -44,19 +51,114 @@ function tabloGoster(ebeveyn, baslik, satirlar) {
 }
 
 function epostaGuncelle() {
-  // Aynı senaryo için alıntısı doğrulanmış Claude sonucu çevrimdışı taramanın yerini alır.
+  // Claude sonucu doğrulanamadıysa o kullanım da e-posta taslağına alınır.
   const durumlar = new Map(taramaSatirlari.map(satir => [satir.senaryo, satir.durum]));
   for (const satir of claudeSatirlari) durumlar.set(satir.senaryo, satir.durum);
   const adlar = [...durumlar].filter(([, durum]) => durum === 'belirsiz').map(([senaryo]) => senaryo);
-  el('eposta-alani').hidden = !adlar.length;
-  const taslak = adlar.length ? epostaTaslagi(adlar, plan.value) : '';
+  const taslak = adlar.length || epostaSorulari.length
+    ? epostaTaslagi(adlar, plan.value, epostaSorulari) : '';
+  el('eposta-alani').hidden = !taslak;
   if (taslak !== sonEpostaTaslagi) el('eposta').value = taslak;
   sonEpostaTaslagi = taslak;
 }
 
+function alistirmayiSifirla() {
+  alistirma = [];
+  alistirmaCevaplari.clear();
+  alistirmaForm.hidden = true;
+  alistirmaForm.reset();
+  alistirmaSonuc.replaceChildren();
+  el('alistirma-ileri').hidden = true;
+  el('alistirma-eposta').hidden = true;
+  el('alistirma-baslat').hidden = false;
+}
+
+function alistirmaSorusuGoster() {
+  const sira = alistirmaCevaplari.size;
+  const { metin } = alistirma[sira];
+  alistirmaForm.reset();
+  el('alistirma-soru').textContent = `${sira + 1} / ${alistirma.length} · ${metin}`;
+  el('alistirma-secimler').disabled = false;
+  el('alistirma-cevap').hidden = false;
+  el('alistirma-ileri').hidden = true;
+  alistirmaSonuc.replaceChildren();
+  alistirmaForm.hidden = false;
+  alistirmaForm.elements.karar[0].focus();
+}
+
+function alistirmaOzetiniGoster() {
+  const { eslesme, toplam, yanilgilar, belirsizler } = skorOzeti(alistirma, alistirmaCevaplari);
+  alistirmaForm.hidden = true;
+  alistirmaSonuc.replaceChildren();
+  const baslik = ekle(alistirmaSonuc, 'h3', `${toplam} cevaptan ${eslesme} eşleşme`);
+  baslik.tabIndex = -1;
+  if (yanilgilar.length) {
+    ekle(alistirmaSonuc, 'h4', 'Tekrar bakabileceğiniz senaryolar');
+    const liste = ekle(alistirmaSonuc, 'ul');
+    for (const { id, metin, karar } of yanilgilar) {
+      ekle(liste, 'li', `${metin} Seçiminiz: ${kararAdlari[alistirmaCevaplari.get(id)]}. Tarama: ${kararAdlari[karar]}.`);
+    }
+  }
+  if (belirsizler.length) {
+    ekle(alistirmaSonuc, 'p', `${belirsizler.length} senaryoda açık bir karar çıkmadı.`);
+    el('alistirma-eposta').hidden = false;
+  }
+  el('alistirma-ileri').hidden = true;
+  el('alistirma-baslat').hidden = false;
+  baslik.focus();
+}
+
+el('alistirma-baslat').addEventListener('click', () => {
+  if (!politikaGecerli()) return;
+  alistirmayiSifirla();
+  alistirma = alistirmaSec(politika.value);
+  el('alistirma-baslat').hidden = true;
+  alistirmaSorusuGoster();
+});
+
+alistirmaForm.addEventListener('submit', olay => {
+  olay.preventDefault();
+  if (el('alistirma-secimler').disabled) return;
+  const secim = alistirmaForm.elements.karar.value;
+  const { id, karar, alinti, gerekce } = alistirma[alistirmaCevaplari.size];
+  alistirmaCevaplari.set(id, secim);
+  el('alistirma-secimler').disabled = true;
+  el('alistirma-cevap').hidden = true;
+  const mesaj = secim === karar ? 'Cevabınız taramayla eşleşti.' : 'Cevabınız taramadan farklı.';
+  ekle(alistirmaSonuc, 'p', mesaj);
+  ekle(ekle(alistirmaSonuc, 'p'), 'strong', kararAdlari[karar]).className = `durum ${karar}`;
+  for (const cumle of alinti) ekle(ekle(alistirmaSonuc, 'blockquote'), 'mark', cumle);
+  ekle(alistirmaSonuc, 'p', gerekce);
+  const ileri = el('alistirma-ileri');
+  ileri.textContent = alistirmaCevaplari.size === alistirma.length ? 'Özeti göster' : 'Sonraki senaryo';
+  ileri.hidden = false;
+  ileri.focus();
+});
+
+el('alistirma-ileri').addEventListener('click', () => {
+  if (alistirmaCevaplari.size === alistirma.length) alistirmaOzetiniGoster();
+  else alistirmaSorusuGoster();
+});
+
+el('alistirma-eposta').addEventListener('click', () => {
+  const onceki = el('eposta').value;
+  const eskiTaslak = sonEpostaTaslagi;
+  const { belirsizler } = skorOzeti(alistirma, alistirmaCevaplari);
+  const yeni = belirsizler.map(({ metin }) => metin).filter(metin => !epostaSorulari.includes(metin));
+  epostaSorulari.push(...yeni);
+  epostaGuncelle();
+  if (onceki && onceki !== eskiTaslak) el('eposta').value = epostayaSorulariEkle(onceki, yeni);
+  el('tarama-durum').textContent = yeni.length
+    ? `${yeni.length} belirsiz senaryo e-posta taslağına eklendi.` : 'Bu senaryolar taslakta zaten var.';
+  el('eposta').focus();
+});
+
 function sonuclariTemizle() {
   taramaSatirlari = [];
   claudeSatirlari = [];
+  epostaSorulari = [];
+  alistirmayiSifirla();
+  el('yanit').value = '';
   taramaSonuc.replaceChildren();
   yanitSonuc.replaceChildren();
   el('prompt-alani').hidden = true;
@@ -84,10 +186,12 @@ el('tarama-form').addEventListener('submit', olay => {
   tara();
 });
 politika.addEventListener('input', () => {
+  dosyaOkuma++;
+  el('politika-dosya').value = '';
   politika.setCustomValidity('');
   sonuclariTemizle();
 });
-plan.addEventListener('input', () => {
+function claudeGirdisiniSifirla() {
   el('prompt-alani').hidden = true;
   el('prompt').value = '';
   el('prompt-durum').textContent = '';
@@ -96,15 +200,55 @@ plan.addEventListener('input', () => {
   el('yanit-durum').textContent = '';
   claudeSatirlari = [];
   epostaGuncelle();
+}
+plan.addEventListener('input', () => {
+  if (el('claude-mod').value === 'politika') claudeGirdisiniSifirla();
+  else epostaGuncelle();
 });
+el('claude-mod').addEventListener('change', () => {
+  el('claude-senaryo-alani').hidden = el('claude-mod').value !== 'senaryo';
+  claudeGirdisiniSifirla();
+});
+el('claude-senaryo').addEventListener('input', () => {
+  el('claude-senaryo').setCustomValidity('');
+  claudeGirdisiniSifirla();
+});
+el('politika-dosya').addEventListener('change', async () => {
+  const sira = ++dosyaOkuma;
+  const dosya = el('politika-dosya').files[0];
+  if (!dosya) return;
+  try {
+    if (dosya.size > 400000) throw new Error('Dosya çok büyük.');
+    const metin = new TextDecoder('utf-8', { fatal: true }).decode(await dosya.arrayBuffer());
+    if (sira !== dosyaOkuma) return;
+    if (!metin.trim() || metin.includes('\0') || metin.length > politika.maxLength) {
+      throw new Error('Geçersiz metin.');
+    }
+    politika.value = metin;
+    politika.setCustomValidity('');
+    sonuclariTemizle();
+    tara();
+  } catch {
+    if (sira !== dosyaOkuma) return;
+    el('politika-dosya').value = '';
+    el('tarama-durum').textContent = 'En fazla 100.000 karakterlik, UTF-8 kodlu bir metin dosyası seçin.';
+  }
+});
+
 el('ornek-yukle').addEventListener('click', () => {
+  dosyaOkuma++;
+  el('politika-dosya').value = '';
   politika.value = ornekler[el('ornek').value];
   politika.setCustomValidity('');
-  el('yanit').value = '';
   sonuclariTemizle();
   tara();
 });
 el('temizle').addEventListener('click', () => {
+  dosyaOkuma++;
+  el('claude-mod').value = 'politika';
+  el('claude-senaryo').value = '';
+  el('claude-senaryo').setCustomValidity('');
+  el('claude-senaryo-alani').hidden = true;
   for (const id of ['tarama-form', 'yanit-form', 'beyan-form']) el(id).reset();
   politika.setCustomValidity('');
   sonuclariTemizle();
@@ -130,7 +274,14 @@ async function kopyala(alan, durum, basari, beklenen = alan.value) {
 
 el('claude-ac').addEventListener('click', () => {
   if (!politikaGecerli()) return;
-  el('prompt').value = promptUret(politika.value, plan.value);
+  const mod = el('claude-mod').value;
+  const senaryo = el('claude-senaryo');
+  if (mod === 'senaryo') {
+    senaryo.setCustomValidity(senaryo.value.trim() ? '' : 'Ödev senaryonuzu yazın.');
+    if (!senaryo.reportValidity()) return;
+  }
+  el('prompt').value = mod === 'politika' ? promptUret(politika.value, plan.value)
+    : alistirmaPromptUret(politika.value, senaryo.value, mod);
   el('prompt-alani').hidden = false;
   void kopyala(el('prompt'), el('prompt-durum'), 'İstem kopyalandı. Claude sekmesine yapıştırabilirsiniz.');
   window.open('https://claude.ai/new', '_blank', 'noopener,noreferrer');
@@ -141,11 +292,33 @@ el('yanit').addEventListener('input', () => {
   claudeSatirlari = [];
   epostaGuncelle();
 });
+function claudeAlistirmasiniGoster(mod) {
+  const { satirlar, atilan } = alistirmaYanitiDogrula(el('yanit').value, politika.value, mod);
+  const liste = ekle(yanitSonuc, 'ul');
+  for (const satir of satirlar) {
+    const oge = ekle(liste, 'li');
+    if (satir.senaryo) ekle(oge, 'p', satir.senaryo);
+    ekle(oge, 'strong', kararAdlari[satir.karar] ?? 'Doğrulanamadı').className = `durum ${satir.karar}`;
+    for (const alinti of satir.dayanak_alintilar) ekle(ekle(oge, 'blockquote'), 'mark', alinti);
+    ekle(oge, 'p', satir.gerekce);
+    if (satir.sorulacak_soru) ekle(oge, 'p', `Öğretim elemanına soru: ${satir.sorulacak_soru}`);
+  }
+  const beklenen = mod === 'uret' ? 5 : 1;
+  const hatali = satirlar.filter(satir => satir.karar === 'dogrulanamadi').length;
+  el('yanit-durum').textContent = `${beklenen} sonuçtan ${satirlar.length} gösterildi. ${atilan} öğe atıldı. ${hatali} karar doğrulanamadı.`;
+}
+
 el('yanit-form').addEventListener('submit', olay => {
   olay.preventDefault();
   yanitSonuc.replaceChildren();
   claudeSatirlari = [];
   try {
+    const mod = el('claude-mod').value;
+    if (mod !== 'politika') {
+      claudeAlistirmasiniGoster(mod);
+      epostaGuncelle();
+      return;
+    }
     const sonuc = yanitDogrula(el('yanit').value, politika.value);
     claudeSatirlari = sonuc.senaryolar;
     ekle(yanitSonuc, 'h3', 'Claude’un özeti');
@@ -164,6 +337,7 @@ el('yanit-form').addEventListener('submit', olay => {
     el('yanit-durum').textContent = hatali
       ? `${hatali} senaryoda alıntı doğrulanamadı. Bu senaryolar belirsiz olarak işaretlendi.`
       : 'Yanıt biçimi ve verilen alıntıların metinde geçip geçmediği denetlendi.';
+    el('yanit-durum').textContent += ` ${sonuc.atilan} öğe atıldı.`;
   } catch (hata) {
     el('yanit-durum').textContent = hata.message;
   }

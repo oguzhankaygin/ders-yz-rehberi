@@ -89,6 +89,24 @@ test('Türkçe ve İngilizce ifadeler belirli kullanım senaryolarını tanır',
   }
 });
 
+test('yaygın Türkçe sınav, kod, hata, kavram ve kaynak ifadelerini tanır', () => {
+  for (const kapsam of ['Sınav ve quizlerde', 'Quizlerde', 'Sınavlarda ve ödevlerde',
+    'Ara sınav sırasında', 'Final sırasında', 'Ara sınav/final sırasında']) {
+    const metin = `${kapsam} yapay zekâ kullanımı yasaktır.`;
+    assert.equal(tara(metin, 8).durum, 'yasak', metin);
+    assert.equal(tara(metin, 1).durum, 'belirsiz', metin);
+  }
+  for (const eylem of ['Yapay zekânın yazdığı kod', 'Yapay zekânın ürettiği kodu eklemek',
+    'YZ’ye kod yazdırmak', 'Yapay zekâ ile hazırlanan kodu ödeve eklemek']) {
+    const metin = `${eylem} yasaktır.`;
+    assert.equal(tara(metin, 4).durum, 'yasak', metin);
+    assert.equal(tara(metin, 5).durum, 'belirsiz', metin);
+  }
+  assert.equal(tara('Hatalarını açıklatmak için YZ kullanabilirsiniz.', 5).durum, 'izinli');
+  assert.equal(tara('Konuyu anlamak için YZ kullanabilirsiniz.', 1).durum, 'izinli');
+  assert.equal(tara('Kaynak önerileri için YZ kullanılabilir.', 3).durum, 'izinli');
+});
+
 test('çatışan kuralları kanıtlarıyla belirsiz işaretler', () => {
   const cumleler = ['Yapay zekâ kullanımı yasaktır.', 'Çeviri için yapay zekâ kullanılabilir.'];
   const satir = tara(cumleler.join('\n'), 7);
