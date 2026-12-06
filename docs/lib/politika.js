@@ -54,6 +54,11 @@ export function politikaTara(metin, { kategoriler = senaryolar, odevBaglami = fa
   const kurallar = [];
   let aracBaglami = false;
   for (const alinti of parcalar) {
+    // Harfsiz satır ("-", "•", "1.") kural üretemez; pahalı normalleştirmeye sokma, bağlamı yine sıfırla.
+    if (!/\p{L}/u.test(alinti)) {
+      aracBaglami = false;
+      continue;
+    }
     const cumle = normalize(alinti);
     const aracVar = arac.test(cumle);
     const cumleKurallari = [];

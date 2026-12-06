@@ -226,3 +226,16 @@ test('ödevlerin geneline "kullanabilirsiniz/kullanılamaz" hükmü ödev senary
   assert.equal(yasak.find(s => s.id === 'fonksiyon').karar, 'yasak');
   assert.equal(yasak.find(s => s.id === 'quiz').karar, 'belirsiz');
 });
+
+test('madde işaretli uzun listeler (yalnızca "-" satırları) hızlı taranır ve araç bağlamını sıfırlar', () => {
+  const liste = '-\n'.repeat(50000);
+  politikaTara(liste);
+  const baslangic = performance.now();
+  politikaTara(liste);
+  const sure = performance.now() - baslangic;
+  assert.ok(sure < 100, `"-" listesi ${sure.toFixed(1)} ms sürdü`);
+  const bitisik = politikaTara('AI may be used.\nTheir use must be disclosed.', { kategoriler: kullanimKategorileri });
+  const araliKesik = politikaTara('AI may be used.\n-\nTheir use must be disclosed.', { kategoriler: kullanimKategorileri });
+  assert.deepEqual(araliKesik.map(({ durum }) => durum), politikaTara('AI may be used.', { kategoriler: kullanimKategorileri }).map(({ durum }) => durum));
+  assert.ok(bitisik.length > 0);
+});
