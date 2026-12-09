@@ -92,20 +92,20 @@ function alintiNormalize(metin) {
     .replace(/[‐‑‒–—―−]/g, '-').replace(/\s+/g, ' ').trim();
 }
 
-function alintiGecerli(alinti, kaynak) {
-  const parcalar = alintiNormalize(alinti).split(/…|\.{3,}/);
+const alintiParcalari = alinti => alintiNormalize(alinti).split(/…|\.{3,}/)
+  .map(parca => parca.trim()).filter(Boolean);
+
+function parcalarGecerli(parcalar, kaynak) {
   let konum = 0;
-  let parcaVar = false;
-  for (const parca of parcalar) {
-    const metin = parca.trim();
-    if (!metin) continue;
-    parcaVar = true;
+  for (const metin of parcalar) {
     const eslesme = kaynak.indexOf(metin, konum);
     if (eslesme === -1) return false;
     konum = eslesme + metin.length;
   }
-  return parcaVar;
+  return parcalar.length > 0;
 }
+
+const alintiGecerli = (alinti, kaynak) => parcalarGecerli(alintiParcalari(alinti), kaynak);
 
 export function yanitDogrula(yanit, politika) {
   kontrolEt(yanit, politika);
@@ -193,4 +193,34 @@ export function alistirmaYanitiDogrula(yanit, politika, mod) {
     });
   }
   return { satirlar, atilan };
+}
+
+export function dogrulamaIstemi(yanit) {
+  return [
+    'Yanıttaki doğrulanabilir iddiaları Türkçe listele. Her iddia için metindeki en kısa yeterli alıntıyı ve kontrol edilebileceği birincil kaynak türünü belirt.',
+    'Yeni bilgi, atıf veya bağlantı ekleme. İddiaların doğru veya yanlış olduğuna hükmetme. En fazla 60 öğe ver.',
+    ...veriBlogu({ yanit }),
+    'Yanıtı yalnızca şu şemada JSON olarak ver:',
+    JSON.stringify({ iddialar: [{ alinti: 'Yanıttan alıntı', ipucu: 'Birincil kaynak türü ve nasıl kontrol edileceği' }] }),
+  ].join('\n');
+}
+
+export function dogrulamaYanitiAyristir(yanit, iddialar) {
+  if (yanit.length > 100000) throw new Error('Yanıt en fazla 100.000 karakter olabilir.');
+  const veri = jsonOku(yanit, veri => Array.isArray(veri.iddialar));
+  const kaynaklar = iddialar.map(({ id, metin }) => [id, alintiNormalize(metin)]);
+  const ipuclari = {};
+  let atilan = 0;
+  for (const oge of veri.iddialar) {
+    if (!doluMetin(oge?.alinti) || !doluMetin(oge.ipucu)) {
+      atilan++;
+      continue;
+    }
+    const parcalar = alintiParcalari(oge.alinti);
+    const eslesmeler = kaynaklar.filter(([, kaynak]) => parcalarGecerli(parcalar, kaynak));
+    const id = eslesmeler[0]?.[0];
+    if (eslesmeler.length !== 1 || Object.hasOwn(ipuclari, id)) atilan++;
+    else ipuclari[id] = metin(oge.ipucu, 400);
+  }
+  return { ipuclari, atilan };
 }

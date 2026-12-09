@@ -7,7 +7,8 @@ test('service worker önbellek listesindeki her dosya mevcut', () => {
   const liste = JSON.parse(sw.match(/const DOSYALAR = (\[[^\]]*\])/)[1]);
   assert.ok(liste.includes("./lib/yansima.js"));
   assert.ok(liste.includes("./lib/senaryolar.js"));
-  assert.match(sw, /ders-yz-rehberi-v5/);
+  assert.ok(liste.includes("./lib/dogrulama.js"));
+  assert.match(sw, /ders-yz-rehberi-v6/);
   for (const dosya of liste.filter((d) => d !== './')) {
     assert.ok(existsSync(new URL('../docs/' + dosya, import.meta.url)), dosya);
   }

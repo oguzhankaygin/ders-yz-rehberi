@@ -27,13 +27,22 @@ Kullanım beyanı için araç, amaç, bölüm ve biçim seçin. Genel beyanı do
 
 İsterseniz **Claude ile inceleme** bölümünde **Kendi senaryomu değerlendir** veya **Bu politikaya özgü 5 senaryo üret** seçeneğini kullanın. **Claude’da aç** ile hazırlanan istemi Claude’a yapıştırın. Gelen JSON yanıtını aynı inceleme türü seçiliyken rehberde doğrulayın. Dayanağı metinde bulunamayan kararlar **Doğrulanamadı** olarak gösterilir.
 
+## YZ yanıtını doğrula
+
+1. En fazla 20.000 karakterlik bir YZ yanıtı yapıştırın veya **Kurgusal örneği yükle** ile uydurma bir kaynak ve yanlış bir yüzde içeren örneği deneyin.
+2. **İddialara ayır** ile sayı, tarih, kaynak ve diğer riskleri görün. Her iddianın durumunu seçin ve kullandığınız kaynağı not edin.
+3. Yansıma sorularını yanıtlayın. **Özeti beyana aktar**, özetinizi beyandaki doğrulama alanına yazar. **Markdown kopyala** ile özeti ve iddia listenizi alabilirsiniz.
+4. İsterseniz **Claude’dan doğrulama ipucu al** ile birincil kaynak türleri için öneri alın. Claude’un JSON yanıtını yapıştırdığınızda metinle eşleşen ipuçları iddiaların yanında görünür.
+
+Ayırma ve risk işaretleme çevrimdışı çalışır. Bir seferde en fazla 60 iddia gösterilir. Araç anahtar ifadelere ve noktalama işaretlerine dayanır. Bazı iddiaları atlayabilir veya gereksiz risk işaretleri gösterebilir. Kaynağın varlığını ve iddiayı destekleyip desteklemediğini öğrenci kontrol eder.
+
 ## Gerekli bilgiler
 
 Çevrimdışı tarama ve alıştırma için dersin yapay zekâ politikası yeterlidir. Politika en fazla 100.000 karakter olabilir. Kendi senaryonuzu Claude ile değerlendirmek için planladığınız kullanımı yazın. Claude ile inceleme için internet bağlantısı ve Claude hesabı gerekir.
 
 ## Gizlilik
 
-Sayfa girdi ve sonuçları tarayıcı içinde işler, kalıcı olarak saklamaz ve sunucuya göndermez. **Temizle** düğmesi sayfadaki girdileri ve sonuçları siler. Claude sekmesini açan bağlantıya veri eklenmez. Öğrencinin Claude’a yapıştırıp gönderdiği metin, Claude hizmeti tarafından işlenir.
+Sayfa girdi ve sonuçları tarayıcı içinde işler ve sunucuya göndermez. YZ doğrulama çalışması bu tarayıcıda saklanır. Doğrulama bölümündeki **Temizle** düğmesi bu çalışmayı ve kaydını siler. Claude sekmesini açan bağlantıya veri eklenmez. Öğrencinin Claude’a yapıştırıp gönderdiği metin, Claude hizmeti tarafından işlenir.
 
 ## Sınırlamalar
 
@@ -46,7 +55,7 @@ Arayüz `docs/`, saf ES modülleri `docs/lib/`, kurgusal izlenceler `docs/ornekl
 Node.js ile kontrolleri çalıştırın.
 
 ```sh
-node --test tests/
+npm test
 for dosya in docs/*.js docs/lib/*.js docs/ornekler/*.js; do
   node --check "$dosya" || exit
 done

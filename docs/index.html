@@ -23,6 +23,7 @@
         <a href="#tarama">Politika taraması</a>
         <a href="#alistirma">Kendini sına</a>
         <a href="#claude">Claude ile inceleme</a>
+        <a href="#dogrulama">YZ yanıtını doğrula</a>
         <a href="#beyan">Kullanım beyanı</a>
       </nav>
     </div>
@@ -30,7 +31,7 @@
   <main id="icerik" class="cerceve" tabindex="-1">
     <aside class="not">
       <p><strong>Son söz öğretim elemanında.</strong> Bu araç hukuki veya akademik karar vermez.</p>
-      <p>Bu sayfa girdilerinizi hiçbir sunucuya göndermez veya kaydetmez. Claude’a yapıştırdığınız metin, Claude hizmetine gönderilir.</p>
+      <p>Bu sayfa girdilerinizi sunucuya göndermez. YZ doğrulama çalışmanız bu tarayıcıda saklanır. Claude’a yapıştırdığınız metin, Claude hizmetine gönderilir.</p>
     </aside>
 
     <section id="tarama" aria-labelledby="tarama-baslik">
@@ -117,6 +118,72 @@
       </form>
       <p id="yanit-durum" role="status"></p>
       <div id="yanit-sonuc"></div>
+    </section>
+
+    <section id="dogrulama" aria-labelledby="dogrulama-baslik">
+      <h2 id="dogrulama-baslik">YZ yanıtını doğrula</h2>
+      <p>Yanıtı iddialara ayırın, kaynakları kendiniz kontrol edin ve her iddia için sonucu not edin.</p>
+      <form id="dogrulama-form">
+        <label for="dogrulama-metin">Yapay zekâ yanıtı</label>
+        <textarea id="dogrulama-metin" rows="6" maxlength="20000" required></textarea>
+        <div class="eylemler">
+          <button type="submit">İddialara ayır</button>
+          <button type="button" class="ikincil" id="dogrulama-ornek">Kurgusal örneği yükle</button>
+          <button type="button" class="ikincil" id="dogrulama-temizle">Temizle</button>
+        </div>
+      </form>
+      <p id="dogrulama-durum" role="status"></p>
+      <p id="dogrulama-kayit-durum" role="status"></p>
+      <div id="dogrulama-sonuc" hidden>
+        <h3 tabindex="-1" id="dogrulama-iddia-baslik">İddialar</h3>
+        <ol id="dogrulama-iddialar"></ol>
+        <details id="dogrulama-claude">
+          <summary>Claude’dan doğrulama ipucu al</summary>
+          <p>İstemi Claude’a yapıştırın, ardından gelen JSON yanıtını buraya ekleyin.</p>
+          <button type="button" class="ikincil" id="dogrulama-claude-ac">Claude’da aç</button>
+          <div id="dogrulama-istem-alani" hidden>
+            <label for="dogrulama-istem">Hazır istem</label>
+            <textarea id="dogrulama-istem" rows="4" readonly></textarea>
+            <p><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude sekmesini elle aç</a></p>
+          </div>
+          <form id="dogrulama-ipucu-form">
+            <label for="dogrulama-json">Claude’un JSON yanıtı</label>
+            <textarea id="dogrulama-json" rows="4" maxlength="100000" required></textarea>
+            <button type="submit" class="ikincil">İpuçlarını ekle</button>
+          </form>
+          <p id="dogrulama-ipucu-durum" role="status"></p>
+        </details>
+        <fieldset id="dogrulama-yansima">
+          <legend>Yanıtı kullanmadan önce</legend>
+          <label for="dogrulama-aciklama">Bu yanıtı kendi sözlerimle açıklayabilir miyim?</label>
+          <select id="dogrulama-aciklama">
+            <option value="">Seçin</option>
+            <option value="evet">Evet</option>
+            <option value="hayir">Hayır</option>
+            <option value="belirsiz">Emin değilim</option>
+          </select>
+          <label for="dogrulama-kontrol">Hangi kısmı kendim kontrol ettim?</label>
+          <textarea id="dogrulama-kontrol" rows="2" maxlength="400"></textarea>
+          <label for="dogrulama-politika">Ders politikası bu kullanıma izin veriyor mu?</label>
+          <select id="dogrulama-politika">
+            <option value="">Seçin</option>
+            <option value="evet">Evet</option>
+            <option value="hayir">Hayır</option>
+            <option value="belirsiz">Emin değilim</option>
+          </select>
+        </fieldset>
+        <p id="dogrulama-karar" class="not" role="status"></p>
+        <div class="eylemler">
+          <button type="button" id="dogrulama-aktar">Özeti beyana aktar</button>
+          <button type="button" class="ikincil" id="dogrulama-kopyala">Markdown kopyala</button>
+        </div>
+        <p id="dogrulama-kopya-durum" role="status"></p>
+        <p class="yardim">Aktarma, beyandaki doğrulama alanının içeriğini değiştirir.</p>
+        <div id="dogrulama-markdown-alani" hidden>
+          <label for="dogrulama-markdown">Markdown çıktısı</label>
+          <textarea id="dogrulama-markdown" rows="5" readonly></textarea>
+        </div>
+      </div>
     </section>
 
     <section id="beyan" aria-labelledby="beyan-baslik">

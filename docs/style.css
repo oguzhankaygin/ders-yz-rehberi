@@ -163,3 +163,42 @@ mark { background: var(--sari); color: var(--sari-metin); }
 #alistirma-soru { padding-inline: .25rem; font-weight: 650; overflow-wrap: anywhere; }
 #alistirma-sonuc, #yanit-sonuc, td, th { overflow-wrap: anywhere; }
 #alistirma-sonuc:empty + .eylemler { margin-top: 0; }
+
+#dogrulama {
+  overflow-wrap: anywhere;
+}
+#dogrulama-iddialar {
+  padding-inline-start: 1.5rem;
+}
+#dogrulama-iddialar > li {
+  padding-block: .85rem;
+  border-block-end: 1px solid var(--cizgi);
+}
+#dogrulama-iddialar > li > p:first-child {
+  margin: 0 0 .5rem;
+}
+.dogrulama-rozetler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+#dogrulama-claude {
+  margin-block: 1rem;
+}
+#dogrulama-claude summary {
+  min-height: 24px;
+  color: var(--vurgu);
+  cursor: pointer;
+  font-weight: 650;
+}
+#dogrulama-yansima {
+  min-inline-size: 0;
+  margin: 1rem 0 0;
+  padding: .25rem .75rem .75rem;
+  border: 1px solid var(--cizgi);
+  border-radius: .5rem;
+}
+#dogrulama-yansima legend {
+  padding-inline: .25rem;
+  font-weight: 650;
+}

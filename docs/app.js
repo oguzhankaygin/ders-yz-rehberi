@@ -3,6 +3,9 @@ import { alistirmaPromptUret, alistirmaYanitiDogrula, promptUret, yanitDogrula }
 import { alistirmaSec, kararAdlari, skorOzeti } from './lib/senaryolar.js';
 import { beyanUret } from './lib/beyan.js';
 import { yansimaUyarilari } from './lib/yansima.js';
+import {
+  dogrulamaDurumlari, dogrulamaIstemi, dogrulamaOzeti, dogrulamaYanitiAyristir, iddialaraAyir, kullanimKarari,
+} from './lib/dogrulama.js';
 import { ornekler } from './ornekler/izlenceler.js';
 
 const el = id => document.getElementById(id);
@@ -256,6 +259,7 @@ el('temizle').addEventListener('click', () => {
   el('beyan-metin').value = '';
   el('beyan-durum').textContent = '';
   beyanFormunuGuncelle();
+  dogrulamayiTemizle();
   el('tarama-durum').textContent = 'Girdiler ve sonuçlar temizlendi.';
   politika.focus();
 });
@@ -410,3 +414,241 @@ el('beyan-yazdir').addEventListener('click', () => window.print());
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
+
+const dogrulamaAnahtari = 'ders-yz-rehberi-dogrulama-v1';
+const dogrulamaMetni = el('dogrulama-metin');
+const dogrulamaDurumu = el('dogrulama-durum');
+const dogrulamaYansimalari = ['aciklama', 'kontrol', 'politika'];
+const riskAdlari = {
+  sayi: 'Sayı', tarih: 'Tarih', kaynak: 'Kaynak', 'ozel-ad': 'Özel ad',
+  kesinlik: 'Kesinlik', mevzuat: 'Mevzuat', kod: 'Kod',
+};
+const oncelikAdlari = { yuksek: 'Yüksek', orta: 'Orta', dusuk: 'Düşük' };
+let iddialar = [];
+let iddiaDurumlari = {};
+let ipuclari = {};
+let ayrildi = false;
+
+function dogrulamaYansimalariniOku() {
+  return Object.fromEntries(dogrulamaYansimalari.map(ad => [ad, el(`dogrulama-${ad}`).value]));
+}
+
+function dogrulamayiKaydet() {
+  try {
+    if (!dogrulamaMetni.value) localStorage.removeItem(dogrulamaAnahtari);
+    else localStorage.setItem(dogrulamaAnahtari, JSON.stringify({
+      metin: dogrulamaMetni.value, ayrildi, durumlar: iddiaDurumlari, ipuclari,
+      yansima: dogrulamaYansimalariniOku(),
+    }));
+    el('dogrulama-kayit-durum').textContent = '';
+  } catch {
+    el('dogrulama-kayit-durum').textContent = 'Tarayıcı doğrulama çalışmasını saklayamadı.';
+  }
+}
+
+function dogrulamaKarariniGoster() {
+  const { karar, gerekce } = iddialar.atilan
+    ? { karar: 'Henüz kullanma', gerekce: 'Kalan iddiaları metni daha küçük parçalara ayırarak kontrol et.' }
+    : kullanimKarari(iddiaDurumlari, dogrulamaYansimalariniOku());
+  const kutu = el('dogrulama-karar');
+  const metin = `${karar}. ${gerekce}`;
+  if (kutu.textContent !== metin) kutu.textContent = metin;
+}
+
+function dogrulamaSecimleriniEkle(ebeveyn, id, ad, etiket, tur) {
+  ekle(ebeveyn, 'label', `${id}. iddia · ${etiket}`).htmlFor = `dogrulama-${ad}-${id}`;
+  const alan = ekle(ebeveyn, tur);
+  alan.id = `dogrulama-${ad}-${id}`;
+  return alan;
+}
+
+function dogrulamaIpuclariniGoster() {
+  for (const { id } of iddialar) {
+    const alan = el(`dogrulama-ipucu-${id}`);
+    alan.textContent = ipuclari[id] ? `Nasıl doğrularım? ${ipuclari[id]}` : '';
+    alan.hidden = !ipuclari[id];
+  }
+}
+
+function dogrulamaSonucunuGoster() {
+  const liste = el('dogrulama-iddialar');
+  liste.replaceChildren();
+  el('dogrulama-sonuc').hidden = !iddialar.length;
+  if (!ayrildi) return;
+  dogrulamaDurumu.textContent = iddialar.length ? `${iddialar.length} iddia gösteriliyor.`
+    : 'İddia bulunamadı. Tam bir iddia içeren bir yanıt deneyin.';
+  if (iddialar.atilan) dogrulamaDurumu.textContent += ` Sınır nedeniyle ${iddialar.atilan} iddia gösterilmiyor.`;
+  for (const { id, metin, riskler, oncelik } of iddialar) {
+    const kayit = iddiaDurumlari[id];
+    const oge = ekle(liste, 'li');
+    const iddia = ekle(oge, 'p', metin);
+    iddia.id = `dogrulama-iddia-${id}`;
+    const rozetler = ekle(oge, 'div');
+    rozetler.className = 'dogrulama-rozetler';
+    ekle(rozetler, 'strong', `Öncelik: ${oncelikAdlari[oncelik]}`).className =
+      `durum ${oncelik === 'yuksek' ? 'yasak' : oncelik === 'orta' ? 'kosullu' : 'belirsiz'}`;
+    for (const risk of riskler) ekle(rozetler, 'span', riskAdlari[risk]).className = 'durum belirsiz';
+    ekle(oge, 'p').id = `dogrulama-ipucu-${id}`;
+    const alanlar = ekle(oge, 'div');
+    alanlar.className = 'alanlar';
+    const durum = dogrulamaSecimleriniEkle(ekle(alanlar, 'div'), id, 'secim', 'Durum', 'select');
+    durum.setAttribute('aria-describedby', iddia.id);
+    for (const [deger, ad] of Object.entries(dogrulamaDurumlari)) ekle(durum, 'option', ad).value = deger;
+    durum.value = kayit.durum;
+    const kaynak = dogrulamaSecimleriniEkle(ekle(alanlar, 'div'), id, 'kaynak', 'Kaynak notu', 'input');
+    kaynak.setAttribute('aria-describedby', iddia.id);
+    kaynak.maxLength = 400;
+    kaynak.value = kayit.kaynak;
+    durum.addEventListener('change', () => {
+      kayit.durum = durum.value;
+      dogrulamaDegisti();
+    });
+    kaynak.addEventListener('input', () => {
+      kayit.kaynak = kaynak.value;
+      dogrulamaDegisti();
+    });
+  }
+  dogrulamaIpuclariniGoster();
+  dogrulamaKarariniGoster();
+}
+
+function dogrulamaDegisti() {
+  el('dogrulama-markdown-alani').hidden = true;
+  el('dogrulama-markdown').value = '';
+  el('dogrulama-kopya-durum').textContent = '';
+  dogrulamaKarariniGoster();
+  dogrulamayiKaydet();
+}
+
+function iddialariHazirla(eskiDurumlar = {}, eskiIpuclari = {}) {
+  iddialar = iddialaraAyir(dogrulamaMetni.value);
+  iddiaDurumlari = {};
+  ipuclari = {};
+  for (const { id, oncelik } of iddialar) {
+    const kayit = eskiDurumlar?.[id];
+    iddiaDurumlari[id] = {
+      oncelik,
+      durum: Object.hasOwn(dogrulamaDurumlari, kayit?.durum) ? kayit.durum : 'bekliyor',
+      kaynak: typeof kayit?.kaynak === 'string' ? kayit.kaynak.slice(0, 400) : '',
+    };
+    if (typeof eskiIpuclari?.[id] === 'string') ipuclari[id] = eskiIpuclari[id].slice(0, 400);
+  }
+  ayrildi = true;
+  dogrulamaSonucunuGoster();
+}
+
+function dogrulamaSonucunuTemizle() {
+  ayrildi = false;
+  iddialar = [];
+  iddiaDurumlari = {};
+  ipuclari = {};
+  for (const ad of dogrulamaYansimalari) el(`dogrulama-${ad}`).value = '';
+  for (const ad of ['istem', 'json', 'markdown']) el(`dogrulama-${ad}`).value = '';
+  for (const ad of ['istem-alani', 'markdown-alani']) el(`dogrulama-${ad}`).hidden = true;
+  el('dogrulama-claude').open = false;
+  el('dogrulama-ipucu-durum').textContent = '';
+  el('dogrulama-kopya-durum').textContent = '';
+  dogrulamaDurumu.textContent = '';
+  dogrulamaSonucunuGoster();
+}
+
+function dogrulamayiTemizle() {
+  dogrulamaMetni.value = '';
+  dogrulamaSonucunuTemizle();
+  dogrulamayiKaydet();
+}
+
+try {
+  const kayit = JSON.parse(localStorage.getItem(dogrulamaAnahtari));
+  if (typeof kayit?.metin === 'string') {
+    dogrulamaMetni.value = kayit.metin.slice(0, 20000);
+    if (kayit.ayrildi === true) {
+      for (const ad of dogrulamaYansimalari) {
+        const deger = kayit.yansima?.[ad];
+        if (typeof deger === 'string') el(`dogrulama-${ad}`).value = deger.slice(0, 400);
+      }
+      iddialariHazirla(kayit.durumlar, kayit.ipuclari);
+    }
+  }
+} catch {
+  el('dogrulama-kayit-durum').textContent = 'Kayıtlı doğrulama çalışması açılamadı.';
+}
+
+dogrulamaMetni.addEventListener('input', () => {
+  const onceAyrildi = ayrildi;
+  dogrulamaSonucunuTemizle();
+  if (onceAyrildi) dogrulamaDurumu.textContent = 'Yanıt değişti. Yeni metni yeniden iddialara ayırın.';
+  dogrulamayiKaydet();
+});
+el('dogrulama-form').addEventListener('submit', olay => {
+  olay.preventDefault();
+  if (!ayrildi) iddialariHazirla();
+  dogrulamayiKaydet();
+  if (iddialar.length) el('dogrulama-iddia-baslik').focus();
+});
+el('dogrulama-ornek').addEventListener('click', () => {
+  dogrulamaSonucunuTemizle();
+  dogrulamaMetni.value = 'Türkiye’de cumhuriyet 1923 yılında ilan edildi.\n'
+    + 'Anadolu Basınç Enstitüsü (2021) raporuna göre deniz seviyesinde kuru havanın %90’ı oksijendir.\n'
+    + 'Atmosfer basıncı ölçüm noktasının yüksekliğine göre değişir.';
+  iddialariHazirla();
+  dogrulamayiKaydet();
+  el('dogrulama-iddia-baslik').focus();
+});
+el('dogrulama-temizle').addEventListener('click', () => {
+  dogrulamayiTemizle();
+  dogrulamaDurumu.textContent = 'Doğrulama çalışması temizlendi.';
+  dogrulamaMetni.focus();
+});
+el('dogrulama-yansima').addEventListener('input', dogrulamaDegisti);
+
+el('dogrulama-claude-ac').addEventListener('click', () => {
+  const istem = el('dogrulama-istem');
+  istem.value = dogrulamaIstemi(dogrulamaMetni.value);
+  el('dogrulama-istem-alani').hidden = false;
+  void kopyala(istem, el('dogrulama-ipucu-durum'), 'İstem kopyalandı. Claude sekmesine yapıştırabilirsiniz.');
+  window.open('https://claude.ai/new', '_blank', 'noopener,noreferrer');
+});
+el('dogrulama-ipucu-form').addEventListener('submit', olay => {
+  olay.preventDefault();
+  const durum = el('dogrulama-ipucu-durum');
+  try {
+    const sonuc = dogrulamaYanitiAyristir(el('dogrulama-json').value, iddialar);
+    Object.assign(ipuclari, sonuc.ipuclari);
+    dogrulamaIpuclariniGoster();
+    dogrulamayiKaydet();
+    durum.textContent = `${Object.keys(sonuc.ipuclari).length} ipucu eklendi. ${sonuc.atilan} öğe atıldı.`;
+  } catch (hata) {
+    durum.textContent = hata.message;
+  }
+});
+
+el('dogrulama-aktar').addEventListener('click', () => {
+  const alan = el('yansima-3');
+  if (alan.disabled) {
+    dogrulamaDurumu.textContent = 'Aktarmak için kullanım beyanındaki “YZ kullanmadım” seçimini kaldırın.';
+    el('yz-kullanmadim').focus();
+    el('beyan-durum').textContent = dogrulamaDurumu.textContent;
+    return;
+  }
+  const { ozet, kisaltildi } = dogrulamaOzeti(iddialar, iddiaDurumlari, alan.maxLength);
+  alan.value = ozet;
+  beyanFormunuGuncelle();
+  el('beyan-durum').textContent = kisaltildi
+    ? `Özet aktarıldı. ${alan.maxLength} karakter sınırı nedeniyle bazı kaynak notları kısaltıldı veya çıkarıldı.`
+    : 'Doğrulama özeti aktarıldı.';
+  alan.focus();
+});
+el('dogrulama-kopyala').addEventListener('click', () => {
+  const markdownMetni = metin => metin.replace(/\s+/gu, ' ').replace(/[\\`*_\[\]<>]/gu, '\\$&');
+  const { ozet } = dogrulamaOzeti(iddialar, iddiaDurumlari);
+  const satirlar = iddialar.map(({ id, metin }) => {
+    const { durum, kaynak } = iddiaDurumlari[id];
+    return `${id}. ${markdownMetni(metin)}\n   - Durum: ${dogrulamaDurumlari[durum]}`
+      + (kaynak.trim() ? `\n   - Kaynak: ${markdownMetni(kaynak)}` : '');
+  });
+  const alan = el('dogrulama-markdown');
+  alan.value = ['## YZ yanıtı doğrulaması', markdownMetni(ozet), satirlar.join('\n')].join('\n\n');
+  el('dogrulama-markdown-alani').hidden = false;
+  void kopyala(alan, el('dogrulama-kopya-durum'), 'Markdown kopyalandı.');
+});
