@@ -2,6 +2,7 @@ import { durumAdlari, epostayaSorulariEkle, epostaTaslagi, politikaTara } from '
 import { alistirmaPromptUret, alistirmaYanitiDogrula, promptUret, yanitDogrula } from './lib/claude.js';
 import { alistirmaSec, kararAdlari, skorOzeti } from './lib/senaryolar.js';
 import { beyanUret } from './lib/beyan.js';
+import { beyanTaslagi, istemTurleri, sohbetAyir } from './lib/sohbet.js';
 import { yansimaUyarilari } from './lib/yansima.js';
 import {
   dogrulamaDurumlari, dogrulamaIstemi, dogrulamaOzeti, dogrulamaYanitiAyristir, iddialaraAyir, kullanimKarari,
@@ -158,6 +159,7 @@ el('alistirma-eposta').addEventListener('click', () => {
 
 function sonuclariTemizle() {
   taramaSatirlari = [];
+  sohbetUyarisiGuncelle();
   claudeSatirlari = [];
   epostaSorulari = [];
   alistirmayiSifirla();
@@ -178,6 +180,7 @@ function politikaGecerli() {
 function tara() {
   if (!politikaGecerli()) return;
   taramaSatirlari = politikaTara(politika.value);
+  sohbetUyarisiGuncelle();
   taramaSonuc.replaceChildren();
   tabloGoster(taramaSonuc, 'Çevrimdışı tarama sonucu', taramaSatirlari);
   el('tarama-durum').textContent = '10 senaryo tarandı.';
@@ -253,6 +256,8 @@ el('temizle').addEventListener('click', () => {
   el('claude-senaryo').setCustomValidity('');
   el('claude-senaryo-alani').hidden = true;
   for (const id of ['tarama-form', 'yanit-form', 'beyan-form']) el(id).reset();
+  sohbetSonucunuTemizle();
+  el('sohbet').open = false;
   politika.setCustomValidity('');
   sonuclariTemizle();
   el('beyan-alani').hidden = true;
@@ -350,6 +355,132 @@ el('yanit-form').addEventListener('submit', olay => {
 const beyanAlanlari = ['arac', 'amac', 'bolum', 'bicim'].map(el);
 const yansimaAlanlari = [1, 2, 3, 4, 5].map(i => el(`yansima-${i}`));
 const yzKullanildiMi = () => !el('yz-kullanmadim').checked;
+let sohbetIstemleri = [];
+let sohbetAraci = '';
+
+function sohbetTaslagi() {
+  return beyanTaslagi(sohbetIstemleri, {
+    arac: sohbetAraci, taramaSatirlari, not: el('sohbet-not').value,
+  });
+}
+
+function sohbetUyarisiGuncelle() {
+  const { icerikUretimiVar, uyari } = sohbetTaslagi();
+  const alan = el('sohbet-uyari');
+  alan.hidden = !icerikUretimiVar;
+  alan.textContent = uyari
+    ? `İçerik üretimi var. Politika taramasında “${uyari.senaryo}” sonucu ${durumAdlari[uyari.durum].toLocaleLowerCase('tr')}. İlgili ders kuralını kontrol edin.`
+    : icerikUretimiVar ? 'İçerik üretimi var. Bu kullanım için dersin beyan ve izin koşullarını kontrol edin.' : '';
+}
+
+function sohbetBeyaniniGuncelle() {
+  if (!el('beyan-alani').hidden) {
+    el('beyan-alani').hidden = true;
+    el('beyan-metin').value = '';
+    el('beyan-durum').textContent = 'Güncel beyanı almak için yeniden “Beyan oluştur” düğmesine basın.';
+  }
+}
+
+function sohbetEkiniGuncelle() {
+  const ekVar = sohbetIstemleri.some(({ haric }) => !haric);
+  el('sohbet-ek-alani').hidden = !ekVar;
+  if (!ekVar) el('sohbet-ekle').checked = false;
+  el('sohbet-not-alani').hidden = !el('sohbet-ekle').checked;
+}
+
+function sohbetSonucunuTemizle() {
+  if (el('sohbet-ekle').checked) sohbetBeyaniniGuncelle();
+  sohbetIstemleri = [];
+  sohbetAraci = '';
+  el('sohbet-sonuc').hidden = true;
+  el('sohbet-satirlar').replaceChildren();
+  el('sohbet-durum').textContent = '';
+  el('sohbet-not').value = '';
+  sohbetEkiniGuncelle();
+  sohbetUyarisiGuncelle();
+}
+
+el('sohbet-metin').addEventListener('input', sohbetSonucunuTemizle);
+el('sohbet-ornek').addEventListener('click', () => {
+  sohbetSonucunuTemizle();
+  el('sohbet-metin').value = [
+    'You said: Kent bahçeleri konulu ödevim için üç araştırma fikri öner.',
+    'ChatGPT said: Gıda erişimi, komşuluk ilişkileri ve sulama yöntemlerini inceleyebilirsin.',
+    'You said: Kent bahçeleriyle ilgili yazdığım paragrafın yazım hatalarını düzelt.',
+    'ChatGPT said: Paragrafını paylaşabilir misin?',
+    'You said: Kent bahçelerinin gıda erişimine etkisi hakkında bir paragraf yaz.',
+    'ChatGPT said: Kent bahçeleri mahalle ölçeğinde taze gıdaya erişimi destekleyebilir.',
+  ].join('\n\n');
+  el('sohbet-durum').textContent = 'Kurgusal örnek yüklendi.';
+});
+
+el('sohbet-ayir').addEventListener('click', () => {
+  sohbetSonucunuTemizle();
+  const { istemler, aracTahmini, notOlarakIslendi, sinirAsildi } = sohbetAyir(el('sohbet-metin').value);
+  sohbetIstemleri = istemler;
+  sohbetAraci = aracTahmini;
+  const durum = [`${istemler.length} istem bulundu.`];
+  if (notOlarakIslendi && istemler.length) {
+    durum.push('Sohbet biçimi tanınmadı. Her paragraf öğrenci notu olarak işlendi. Varsa asistan yanıtlarını ekten çıkarın.');
+  }
+  if (aracTahmini) durum.push(`Tahmin edilen araç: ${aracTahmini}.`);
+  if (sinirAsildi) durum.push('İlk 200 istem gösteriliyor.');
+  el('sohbet-durum').textContent = durum.join(' ');
+  if (!istemler.length) return;
+
+  for (const [i, istem] of istemler.entries()) {
+    const satir = ekle(el('sohbet-satirlar'), 'tr');
+    satir.setAttribute('role', 'row');
+    const istemHucresi = ekle(satir, 'th', `${i + 1}. ${istem.metin}`);
+    istemHucresi.scope = 'row';
+    istemHucresi.setAttribute('role', 'rowheader');
+    const turHucresi = ekle(satir, 'td');
+    turHucresi.setAttribute('role', 'cell');
+    const secim = ekle(turHucresi, 'select');
+    secim.setAttribute('aria-label', `${i + 1}. istemin kullanım türü`);
+    for (const [tur, ad] of Object.entries(istemTurleri)) ekle(secim, 'option', ad).value = tur;
+    secim.value = istem.tur;
+    secim.addEventListener('change', () => {
+      istem.tur = secim.value;
+      if (el('sohbet-ekle').checked) sohbetBeyaniniGuncelle();
+      sohbetUyarisiGuncelle();
+    });
+    const ekHucresi = ekle(satir, 'td');
+    ekHucresi.setAttribute('role', 'cell');
+    const etiket = ekle(ekHucresi, 'label');
+    etiket.className = 'onay';
+    const onay = ekle(etiket, 'input');
+    onay.type = 'checkbox';
+    onay.setAttribute('aria-label', `${i + 1}. istemi ekten çıkar`);
+    ekle(etiket, 'span', 'Ekten çıkar');
+    onay.addEventListener('change', () => {
+      istem.haric = onay.checked;
+      if (el('sohbet-ekle').checked) sohbetBeyaniniGuncelle();
+      sohbetEkiniGuncelle();
+    });
+  }
+  el('sohbet-sonuc').hidden = false;
+  sohbetEkiniGuncelle();
+  sohbetUyarisiGuncelle();
+});
+
+el('sohbet-aktar').addEventListener('click', () => {
+  const { arac, amac } = sohbetTaslagi();
+  if (arac) el('arac').value = arac;
+  el('amac').value = amac;
+  el('yz-kullanmadim').checked = false;
+  beyanFormunuGuncelle();
+  sohbetBeyaniniGuncelle();
+  el('beyan-durum').textContent = arac || el('arac').value.trim()
+    ? 'Kullanım amacı aktarıldı. Araç adını kontrol edin ve çalışmanın bölümünü belirtin.'
+    : 'Kullanım amacı aktarıldı. Araç adını ve çalışmanın bölümünü belirtin.';
+  el('bolum').focus();
+});
+el('sohbet-ekle').addEventListener('change', () => {
+  sohbetEkiniGuncelle();
+  sohbetBeyaniniGuncelle();
+});
+el('sohbet-not').addEventListener('input', sohbetBeyaniniGuncelle);
 
 function beyanFormunuGuncelle() {
   const yzKullanildi = yzKullanildiMi();
@@ -370,7 +501,10 @@ function beyanFormunuGuncelle() {
   el('yansima-onay').hidden = !doluYanitVar;
 }
 
-el('yz-kullanmadim').addEventListener('change', beyanFormunuGuncelle);
+el('yz-kullanmadim').addEventListener('change', () => {
+  beyanFormunuGuncelle();
+  if (el('sohbet-ekle').checked) sohbetBeyaniniGuncelle();
+});
 el('yansima').addEventListener('input', beyanFormunuGuncelle);
 window.addEventListener('pageshow', beyanFormunuGuncelle);
 beyanFormunuGuncelle();
@@ -384,6 +518,7 @@ el('beyan-form').addEventListener('submit', olay => {
       yzKullanildi: yzKullanildiMi(),
       yansima: yansimaAlanlari.map(alan => alan.value),
       yansimaEkle: el('yansima-ekle').checked,
+      istemDokumu: el('sohbet-ekle').checked ? sohbetTaslagi().ek : '',
     });
     el('beyan-apa-yardim').hidden = !yzKullanildiMi() || veri.bicim !== 'apa';
     el('beyan-alani').hidden = false;

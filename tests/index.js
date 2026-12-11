@@ -6,3 +6,4 @@ import './sw.test.js';
 import './manifest.test.js';
 import './senaryolar.test.js';
 import './dogrulama.test.js';
+import './sohbet.test.js';

@@ -16,6 +16,15 @@ Kullanım beyanı için araç, amaç, bölüm ve biçim seçin. Genel beyanı do
 
 İsteğe bağlı **Öğrenme yansıması** ile kendi katkınızı, YZ çıktısını nasıl değerlendirdiğinizi ve ne öğrendiğinizi kendi cümlelerinizle beyana ekleyebilirsiniz. Bu alan çevrimdışı çalışır. Hazırladığınız beyanı kopyalayabilir, metin dosyası olarak indirebilir veya yazdırabilirsiniz.
 
+## Sohbet geçmişinden beyan
+
+1. Beyan bölümündeki **Sohbet geçmişinden doldur** alanına Claude, ChatGPT veya Gemini sohbetinden kopyaladığınız metni yapıştırın. Kendi kısa kullanım notlarınızı da ayrı paragraflar halinde girebilir veya **Örnek sohbet** ile deneyebilirsiniz.
+2. **İstemleri ayır** ile bulunan öğrenci istemlerini inceleyin ve gerekirse türlerini düzeltin. İçerik üretimi ayrıca işaretlenir. Bir ders politikası taranmışsa araç, ilgili yasak veya koşullu sonucu gösterir.
+3. **Forma aktar** ile amacı ve tahmin edilebildiyse araç adını doldurun. Formda araç adını kontrol edin ve çalışmanın bölümünü belirtin.
+4. Döküm paylaşacaksanız kişisel bilgi içeren satırlarda **Ekten çıkar** seçeneğini işaretleyin. **Beyana istem dökümünü ekle** seçeneğini açın, isterseniz kısa bir not yazın ve **Beyan oluştur** düğmesine basın.
+
+Metin çevrimdışı işlenir. Araç bilinen rol işaretlerini kullanarak asistan yanıtlarını ayırır. Sohbet biçimi tanınmadığında her paragraf öğrenci notu sayılır. Bu durumda yapıştırılan metni ve dökümü kontrol edin. Ayrıştırma ve tür tahmini anahtar ifadelere dayanır. Girdi en fazla 100.000 karakter, liste en fazla 200 istem ve dökümde her istem en fazla 300 karakter olabilir.
+
 ## Kendini sına
 
 1. Ders politikasını yapıştırın veya bir metin dosyası ya da kurgusal izlence yükleyin.

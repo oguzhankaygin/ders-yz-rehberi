@@ -40,6 +40,7 @@ const dolayliKullanim = /^(?:(?:bu|bunlarin|araclarin) kullanimi|(?:their|its|su
 const yasakDegil = /yasak degil|yasaklanmamistir|(?:kopya|intihal) sayilmaz|not (?:prohibited|forbidden|banned)/;
 const yasakIfadesi = /yasak|izin\w{0,40} (?:degil|verilmez|verilmem|verilmeyecek|yok)|kullanilamaz|kullanmayin|kullanilmamali|kullanmamal|(?:kopya|intihal)(?:dir| (?:sayil|olarak degerlendiril|teskil))|prohibit|forbidden|\bbanned\b|(?:not|never) (?:be )?(?:permitted|allowed)|(?:must not|may not|cannot) (?:be )?(?:us|submit\w{0,8})|constitutes (?:cheating|plagiarism)/;
 const izin = /izin\w{0,40} (?:veril|var)|izinlidir|serbest|kullanilabilir|kullanabilirsiniz|\b(?:permitted|allowed|may use|may be used|can be used)\b/;
+const izinGerekir = /\b(?:izin|onay) (?:almak |alinmasi )?(?:gerek\w{0,20}|zorunlu\w{0,20})\b|\b(?:requires? (?:prior )?(?:approval|permission)|(?:approval|permission) is required)\b/;
 const kosul = /beyan|kaynak gost|fikir asama|attribution|disclos|acknowledg|provided that|as long as|subject to|kosul|sart|\bonly\b|\byalniz(?:ca)?\b|\bsadece\b|if (?:you|the|properly)/;
 const zorunluluk = /zorunlu|gerek|mecbur|\w{1,40}malisiniz\b|\w{1,40}melisiniz\b|\bedilmelidir\b|\bmust\b|\brequired\b/;
 const kaynakDogrulama = /\bkaynak\w{0,40}[^;.!?]{0,100}\bdogrula\w{0,40}\b/;
@@ -89,6 +90,8 @@ export function politikaTara(metin, { kategoriler = senaryolar, odevBaglami = fa
           if (/\bkod\w{0,40}|\bcode\b|\bcoding\b/.test(parca)) hedefler.push(kodYazma, hataAyiklama);
           if (/\b(?:rapor|tez|report|thesis|dissertation)\w{0,40}/.test(parca)) hedefler.push(raporTez);
         }
+      } else if (hedefler.length && izinGerekir.test(parca)) {
+        durum = 'kosullu';
       } else if (olumlu) {
         const sinavSarti = hedefler.includes(sinav) && hedefler.length > 1;
         durum = kosullu || kosulZorunlu || sinavSarti || degerlendirme.test(parca) ? 'kosullu' : 'izinli';

@@ -202,3 +202,40 @@ mark { background: var(--sari); color: var(--sari-metin); }
   padding-inline: .25rem;
   font-weight: 650;
 }
+
+#sohbet {
+  margin-bottom: 1rem;
+}
+#sohbet summary {
+  min-height: 24px;
+  color: var(--vurgu);
+  font-weight: 650;
+  cursor: pointer;
+}
+#sohbet-tablo {
+  min-width: 0;
+  table-layout: fixed;
+}
+#sohbet-tablo th[scope="row"] {
+  width: auto;
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+#sohbet-tablo th:first-child { width: 52%; }
+#sohbet-tablo th:last-child { width: 8.5rem; }
+#sohbet-tablo .onay { margin: 0; }
+#sohbet-uyari { margin-block: 1rem; }
+#sohbet-aktar { margin-top: .75rem; }
+
+@media (max-width: 38rem) {
+  #sohbet-tablo, #sohbet-tablo caption, #sohbet-tablo tbody { display: block; }
+  #sohbet-tablo thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #sohbet-tablo tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: .65rem;
+    border-bottom: 1px solid var(--cizgi);
+  }
+  #sohbet-tablo th[scope="row"], #sohbet-tablo td { width: auto; padding: .3rem 0; border: 0; }
+  #sohbet-tablo select { width: 100%; }
+}

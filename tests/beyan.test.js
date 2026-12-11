@@ -34,3 +34,13 @@ test('YZ kullanılmadığında araç bilgisi gerekmez ve yalnızca ilgili yanıt
   assert.equal(beyanUret({ yzKullanildi: false, yansima }),
     'Yapay zekâ kullanım beyanı\n\nBu çalışmada yapay zekâ kullanmadım.\n\nÖğrenme yansıması\n\nKendi katkım: Veri topladım.');
 });
+
+test('isteğe bağlı istem dökümü beyan çıktısına eklenir ve eski çağrı aynı kalır', () => {
+  const eski = 'Yapay zekâ kullanım beyanı\n\nBu çalışmanın “Giriş” bölümünde Claude aracını şu amaçla kullandım: yazım denetimi. Nihai metnin ve çalışmanın sorumluluğu bana aittir.';
+  const istemDokumu = '1. [Dil ve yazım düzeltme] Yazım hatalarını düzelt.';
+  assert.equal(beyanUret(veri), eski);
+  assert.equal(beyanUret({ ...veri, istemDokumu: ' ' }), eski);
+  assert.equal(beyanUret({ ...veri, istemDokumu }), eski + '\n\nEk: İstem dökümü\n\n' + istemDokumu);
+  assert.ok(beyanUret({ ...veri, bicim: 'apa', istemDokumu }).includes(istemDokumu + '\n\nKaynakça'));
+  assert.equal(beyanUret({ yzKullanildi: false, istemDokumu }), beyanUret({ yzKullanildi: false }));
+});

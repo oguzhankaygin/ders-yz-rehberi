@@ -8,7 +8,8 @@ test('service worker önbellek listesindeki her dosya mevcut', () => {
   assert.ok(liste.includes("./lib/yansima.js"));
   assert.ok(liste.includes("./lib/senaryolar.js"));
   assert.ok(liste.includes("./lib/dogrulama.js"));
-  assert.match(sw, /ders-yz-rehberi-v6/);
+  assert.ok(liste.includes("./lib/sohbet.js"));
+  assert.match(sw, /ders-yz-rehberi-v7/);
   for (const dosya of liste.filter((d) => d !== './')) {
     assert.ok(existsSync(new URL('../docs/' + dosya, import.meta.url)), dosya);
   }
